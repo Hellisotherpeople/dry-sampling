@@ -1,0 +1,28 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{MMLU accuracy (\%, zero-shot chain of thought, greedy).}
+\label{tab:mmlucot}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method & Qwen2.5-1.5B & Llama-3.2-3B & Qwen2.5-7B & Qwen2.5-14B & Llama-3.3-70B & GPT-OSS-120B \\
+\midrule
+No intervention & 53.9 & 59.8 & 73.6 & -- & 80.4 & 86.0 \\
+\midrule
+DRY & 53.9 & 61.9 & 73.5 & -- & 78.4 & 86.2 \\
+DRY, generated-only scope & 52.1 & 60.8 & 72.8 & -- & 80.8 & 86.0 \\
+DRY, $\lambda{=}1.6$ & 53.5 & 60.4 & 74.2 & -- & -- & -- \\
+DRY, math breakers & 53.7 & 62.0 & 73.7 & -- & -- & -- \\
+\midrule
+Repetition penalty 1.05 & 53.2 & 60.0 & 73.6 & -- & -- & -- \\
+Repetition penalty 1.10 & 54.1 & 59.6 & 73.5 & -- & 81.8 & 85.4 \\
+Repetition penalty 1.20 & 49.7 & 60.6 & 73.2 & -- & 79.4 & 84.8 \\
+Presence penalty 0.5 & 55.9 & 60.4 & 74.0 & -- & -- & -- \\
+Frequency penalty 0.25 & 53.8 & 62.3 & 73.3 & -- & -- & -- \\
+Frequency penalty 0.5 & 54.2 & 60.0 & 72.5 & -- & 82.4 & 86.8 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & 51.2 & 60.0 & 70.0 & 76.9 & 79.4 & 83.8 \\
+No-repeat 4-gram (gen.\ only) & 51.3 & 60.7 & 73.1 & 76.6 & 79.2 & 86.4 \\
+No-repeat 8-gram (gen.\ only) & 53.0 & 60.7 & 73.1 & -- & 81.2 & 85.6 \\
+\bottomrule
+\end{tabular}
+\end{table}

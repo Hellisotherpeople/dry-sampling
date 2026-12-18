@@ -1,0 +1,23 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{What removing the breakers penalizes.} Largest structural hits on the necessary-repetition suite (Qwen2.5-7B): the token the unmodified model was about to emit, and its probability before and after DRY. \texttt{\textbackslash n} is a newline.}
+\label{tab:breaker-examples}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}llp{6.2cm}lcc@{}}
+\toprule
+Breakers & Task & Context (last tokens) & Penalized token & Penalty & $p$ before $\to$ after \\
+\midrule
+none & json from table & \texttt{": "Farid Montgomery", "city": "Marrakesh} & \texttt{",} & 40.2 & 1.00 $\to$ 0.00 \\
+none & json from table & \texttt{ "age": 57, "department": "Operations"\},\textbackslash n    } & \texttt{ \{"} & 23.0 & 1.00 $\to$ 0.00 \\
+none & json from table & \texttt{ "age": 58, "department": "Operations"\},\textbackslash n    } & \texttt{ \{"} & 23.0 & 1.00 $\to$ 0.00 \\
+none & json from table & \texttt{ "age": 65, "department": "Research"\},\textbackslash n    } & \texttt{ \{"} & 23.0 & 1.00 $\to$ 0.00 \\
+none & json from table & \texttt{ "Mireille Underhill", "city": "Lisbon} & \texttt{",} & 23.0 & 1.00 $\to$ 0.01 \\
+\midrule
+default & table from json & \texttt{ | Sales        |\textbackslash n | Valentina Jankowski | Cartagena} & \texttt{ |} & 13.1 & 1.00 $\to$ 0.03 \\
+default & table from json & \texttt{selm Westerberg | Lisbon | 44  | Finance} & \texttt{     } & 13.1 & 1.00 $\to$ 0.13 \\
+default & table from json & \texttt{ |\textbackslash n | Carmen Papadopoulos | Cartagena | 67} & \texttt{ } & 2.5 & 0.82 $\to$ 0.28 \\
+default & table from json & \texttt{35  | Design        |\textbackslash n | Greta Okonkwo} & \texttt{ |} & 2.5 & 0.69 $\to$ 0.16 \\
+default & table from json & \texttt{ | Engineering |\textbackslash n | Cedric Underhill  | Reykjavik} & \texttt{ |} & 7.5 & 1.00 $\to$ 0.49 \\
+\bottomrule
+\end{tabular}}
+\end{table}

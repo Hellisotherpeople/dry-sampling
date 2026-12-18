@@ -1,0 +1,22 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Few-shot MMLU in the completion format, all models.} Accuracy (\%). ``Seen'': questions whose correct letter is the answer of at least one of the five shots; ``unseen'': the others.}
+\label{tab:mmluraw-models}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lrcccccccc@{}}
+\toprule
+ & & & \multicolumn{3}{c}{4-gram, prompt+gen.} & 4-gram, & & DRY, no & Rep.\ pen. \\\cmidrule(lr){4-6}
+Model & $N$ & None & all & seen & unseen & gen.\ only & DRY & breakers & 1.2 \\
+\midrule
+Qwen2.5-1.5B & 2000 & 61.0 & 31.4 & 16.2 & 83.3 & 61.0 & 61.0 & 58.0 & 51.2 \\
+Llama-3.2-3B & 2000 & 61.5 & 31.5 & 16.1 & 83.9 & 61.4 & 61.5 & 55.1 & 46.5 \\
+Qwen2.5-7B & 2000 & 75.1 & 34.6 & 18.5 & 89.6 & 75.1 & 75.1 & 70.8 & 70.6 \\
+Qwen2.5-14B & 2000 & 79.0 & 35.7 & 19.1 & 92.3 & 79.0 & 79.0 & 74.2 & 73.0 \\
+Llama-3.3-70B & 500 & 84.0 & 44.2 & 26.5 & 96.8 & 84.0 & 84.0 & 79.8 & 79.2 \\
+Qwen2.5-3B & 2000 & 68.0 & 33.2 & 16.9 & 88.8 & 68.0 & 68.0 & 64.2 & 62.7 \\
+Mistral-7B-v0.3 & 2000 & 61.8 & 26.6 & 7.8 & 90.5 & 61.8 & 61.8 & 53.8 & 57.9 \\
+Llama-3.1-8B & 2000 & 69.1 & 34.3 & 19.2 & 85.7 & 69.2 & 69.2 & 62.0 & 55.2 \\
+Qwen2.5-32B & 500 & 83.8 & 41.2 & 22.2 & 97.6 & 83.8 & 83.8 & 78.0 & 80.4 \\
+\bottomrule
+\end{tabular}}
+\end{table}

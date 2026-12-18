@@ -1,0 +1,30 @@
+% ============================================================
+\section{Experimental Design}
+\label{sec:design}
+% ============================================================
+
+Every number in this paper comes from one pipeline: a single batched sampling loop in which each method is a logit processor, one scoring script, and one script that writes every table, figure and in-text number from the scored generations (Appendix~\ref{app:reproducibility}).
+
+\paragraph{Models.}
+The primary benchmark uses three instruction-tuned models, Qwen2.5-1.5B, Llama-3.2-3B and Qwen2.5-7B~\citep{yang2024qwen2,qwen2025qwen25,grattafiori2024llama3}, covering two tokenizer families.
+We extend it to Qwen2.5-14B, Llama-3.3-70B and GPT-OSS-120B (a mixture-of-experts model)~\citep{openai_gpt_oss_120b}, and to seven further models from the Qwen2.5, Llama-3, Mistral~\citep{jiang2023mistral7b,mistral2024nemo}, Gemma~\citep{google_gemma4_12b} and OLMo~\citep{allenai_olmo3_7b} families (Appendix~\ref{app:breadth}).
+All models run unquantized in bfloat16 through Hugging Face Transformers~\citep{wolf2020transformers}; GPT-OSS-120B runs from its released MXFP4 weights, dequantized to bfloat16 (Appendix~\ref{app:models}).
+
+\paragraph{Methods.}
+We compare DRY with (i)~the token-level penalties exposed by inference stacks: repetition penalty~\citep{keskar2019ctrl}, presence penalty and frequency penalty~\citep{hf_generation_strategies,llamacpp_sampling}; (ii)~no-repeat $n$-gram blocking~\citep{paulus2018deep}, in its Transformers form (the prompt counts) and restricted to generated tokens; (iii)~the nearest-neighbour members of the family in Table~\ref{tab:family}; (iv)~contrastive decoding~\citep{li2023contrastive} with a strictly smaller amateur from the same family (Qwen2.5-0.5B or Llama-3.2-1B), tuned over six $(\alpha,\beta)$ settings; (v)~truncation samplers (top-$p$, min-$p$, typical, $\eta$)~\citep{holtzman2020degeneration,nguyen2024minp,meister2023locally,hewitt2022truncation}; and (vi)~a \emph{yoked placebo}, which at every step applies exactly the penalties DRY would apply (same steps, same number of tokens, same magnitudes) to other high-probability tokens instead of the matched continuations.
+We do not report one hand-picked strength per baseline. Every family is run as a \emph{strength sweep} (Appendix~\ref{app:hyperparams}), and comparisons are made along the resulting curves.
+
+\paragraph{Tasks.}
+\emph{Loop suite:} 240 prompts in nine families (72 dev, 168 test; Appendix~\ref{app:prompts-table}) that either invite verbatim looping (stress dialogue, long chat, creative continuation, planted loops) or require reuse (structured formatting, necessary repetition, exact copy), plus low-loop controls.
+\emph{Capability:} GSM8K~\citep{cobbe2021gsm8k} with zero-shot chain of thought (all 1{,}319 test problems), and MMLU~\citep{hendrycks2020measuring} with zero-shot chain of thought and with five shots, in chat format and in the original completion format.
+\emph{Necessary repetition:} 240 programmatically scored tasks in eight families whose \emph{correct} output must repeat itself: table-to-JSON and JSON-to-table conversion, log reformatting, multiplication tables, counting, verbatim copying of a passage, a refrain repeated across stanzas, and a long entity name that must be written out in every sentence (Appendix~\ref{app:struct}).
+\emph{Long-form generation:} twelve writing tasks generated to 2{,}048 tokens (Appendix~\ref{app:longform}). \emph{Planted loops:} 40 prompts that plant or request a loop.
+
+\paragraph{Decoding regimes.}
+Regime~A is ancestral sampling ($T{=}1$, top-$p{=}1$), which isolates each method from other samplers. We also report $T{=}0.7$ with top-$p{=}0.9$ (regime~B), $T{=}0.3$, and greedy decoding; capability tasks are run under greedy decoding, so that any change is attributable to the method, and again under sampling (Section~\ref{sec:cost}). Sampled loop-suite results use seeds 7, 42 and 123.
+
+\paragraph{Metrics.}
+\emph{Loops.} The suffix-extension rate SER@$k$ is the fraction of generated tokens that complete a $k$-gram already present in the context (Appendix~\ref{app:formal}); SER@4 counts any repeated span, SER@8 and SER@16 only long ones. Because SER is close to the quantity DRY acts on, we also report a detector that shares nothing with it: the share of generations containing a \emph{degenerate loop}, a block of tokens repeated at least three times in a row.
+\emph{Distortion.} At every decoding step we record the total-variation distance between the model's own next-token distribution and the distribution after the method is applied, whether the two differ, and the log-likelihood of the emitted token under the unmodified model. These measure the price of a control independently of any task.
+\emph{Quality.} Task accuracy on the capability and necessary-repetition suites, distinct-4~\citep{li2016diversity}, MAUVE~\citep{pillutla2021mauve} against human continuations, and a blind LLM-judge comparison (Appendix~\ref{app:judge}).
+Intervals are 95\% paired bootstrap intervals over prompts.

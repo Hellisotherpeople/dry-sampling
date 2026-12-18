@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering\scriptsize
+\caption{\textbf{Larger models.} Loop suite (regime~A, test split, 3 seeds): SER@4, SER@8 and distortion per step; greedy GSM8K accuracy and mean necessary-repetition score (N.R.), in \%.}
+\label{tab:scale}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccccccccc@{}}
+\toprule
+ & \multicolumn{5}{c}{Qwen2.5-14B} & \multicolumn{5}{c}{Llama-3.3-70B} & \multicolumn{5}{c}{GPT-OSS-120B} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}\cmidrule(lr){12-16}
+Method & S@4 & S@8 & TV & GSM & N.R. & S@4 & S@8 & TV & GSM & N.R. & S@4 & S@8 & TV & GSM & N.R. \\
+\midrule
+No intervention & .135 & .078 & -- & 94.5 & 98.9 & .156 & .091 & -- & 95.3 & 100.0 & .099 & .046 & -- & 94.9 & 95.6 \\
+\midrule
+DRY & .084 & .031 & .008 & 92.9 & 65.8 & .125 & .051 & .007 & 95.0 & 84.3 & .077 & .020 & .004 & 94.9 & 77.5 \\
+DRY, generated-only scope & .125 & .068 & .003 & 93.6 & 74.7 & .147 & .081 & .003 & 95.1 & 91.7 & .095 & .043 & .001 & 95.1 & 80.9 \\
+\midrule
+Repetition penalty 1.10 & .100 & .055 & .167 & 93.6 & 98.4 & .137 & .083 & .063 & 95.6 & 100.0 & .086 & .038 & .095 & 95.6 & 91.5 \\
+Repetition penalty 1.20 & .072 & .038 & .280 & 91.4 & 95.2 & .117 & .070 & .144 & 95.3 & 100.0 & .066 & .027 & .182 & 94.8 & 91.1 \\
+Frequency penalty 0.5 & .111 & .062 & .149 & 89.0 & 73.5 & .148 & .089 & .065 & 94.8 & 92.1 & .091 & .041 & .100 & 94.6 & 74.2 \\
+\midrule
+Soft fixed-$n$ ($n{=}4$, $\lambda{=}4$) + breakers & .119 & .066 & .005 & 94.5 & 98.5 & .149 & .088 & .003 & 95.2 & 100.0 & .096 & .044 & .002 & 95.5 & 94.3 \\
+No-repeat 4-gram (prompt+gen.) & .000 & .000 & .023 & 50.7 & 26.0 & .000 & .000 & .030 & 90.8 & 34.5 & .000 & .000 & .022 & 92.6 & 47.2 \\
+No-repeat 4-gram (gen.\ only) & .094 & .056 & .012 & 60.8 & 46.0 & .110 & .063 & .016 & 93.1 & 61.3 & .065 & .031 & .011 & 94.1 & 57.2 \\
+No-repeat 8-gram (gen.\ only) & .118 & .056 & .002 & 93.0 & 67.3 & .139 & .067 & .003 & 94.5 & 70.8 & .088 & .032 & .001 & 94.8 & 65.1 \\
+\midrule
+Placebo (yoked) & .134 & .077 & .002 & -- & -- & .157 & .092 & .001 & -- & -- & .100 & .046 & .001 & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}

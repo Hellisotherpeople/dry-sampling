@@ -1,0 +1,6 @@
+- **No breakers**, json from table: after `` ": "Farid Montgomery", "city": "Marrakesh `` the token `` ", `` is penalized by 40.2 nats; its probability goes from 1.00 to 0.00.
+- **No breakers**, json from table: after ``  "age": 57, "department": "Operations"},\n    `` the token ``  {" `` is penalized by 23.0 nats; its probability goes from 1.00 to 0.00.
+- **No breakers**, json from table: after ``  "age": 58, "department": "Operations"},\n    `` the token ``  {" `` is penalized by 23.0 nats; its probability goes from 1.00 to 0.00.
+- **Default breakers**, table from json: after ``  | Sales        |\n| Valentina Jankowski | Cartagena `` the token ``  | `` is penalized by 13.1 nats; its probability goes from 1.00 to 0.03.
+- **Default breakers**, table from json: after `` selm Westerberg | Lisbon | 44  | Finance `` the token ``       `` is penalized by 13.1 nats; its probability goes from 1.00 to 0.13.
+- **Default breakers**, table from json: after ``  |\n| Carmen Papadopoulos | Cartagena | 67 `` the token ``   `` is penalized by 2.5 nats; its probability goes from 0.82 to 0.28.

@@ -1,0 +1,1221 @@
+
+===== tab_main =====
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Loop suppression and its cost at standard settings.} Loop suite, test split, regime~A ($T{=}1$, top-$p{=}1$), macro-averaged over Qwen2.5-1.5B, Llama-3.2-3B, Qwen2.5-7B (3 seeds). Red.: relative SER@4 reduction with a 95\% paired bootstrap interval over prompts. Steps: \% of decoding steps whose distribution the method changes. TV: mean total-variation distance per step between the model's own next-token distribution and the modified one. NLL: negative log-likelihood per token of the generated text under the unmodified model.}
+\label{tab:main}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Method & SER@4\,$\downarrow$ & Red.\,\% & SER@8\,$\downarrow$ & SER@16\,$\downarrow$ & D-4\,$\uparrow$ & Steps\,\% & TV\,$\downarrow$ & NLL \\
+\midrule
+No intervention & .136 & -- & .076 & .033 & .963 & -- & -- & 1.36 \\
+Repetition penalty 1.10 & .092 & 32\,{\scriptsize[27, 39]} & .049 & .019 & .975 & 87 & .144 & 2.75 \\
+Repetition penalty 1.20 & .062 & 54\,{\scriptsize[48, 62]} & .033 & .012 & .984 & 91 & .220 & 4.34 \\
+Presence penalty 0.5 & .125 & 8\,{\scriptsize[6, 11]} & .069 & .029 & .966 & 77 & .038 & 1.54 \\
+Frequency penalty 0.5 & .104 & 23\,{\scriptsize[18, 29]} & .056 & .022 & .973 & 85 & .134 & 2.82 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & .000 & 100\,{\scriptsize[100, 100]} & .000 & .000 & 1.000 & 3 & .019 & 1.78 \\
+No-repeat 4-gram (gen.\ only) & .099 & 27\,{\scriptsize[18, 38]} & .056 & .022 & 1.000 & 2 & .010 & 1.52 \\
+\midrule
+Contrastive decoding (dev-tuned) & .120 & 11\,{\scriptsize[7, 17]} & .065 & .026 & .967 & 88 & .229 & 1.13 \\
+Min-$p$ 0.1 & .158 & -17\,{\scriptsize[-23, -11]} & .089 & .041 & .953 & 84 & .077 & 0.57 \\
+Placebo (yoked) & .136 & 0\,{\scriptsize[-2, 2]} & .075 & .032 & .963 & 7 & .002 & 1.33 \\
+\midrule
+\textbf{DRY} & .095 & 30\,{\scriptsize[24, 37]} & .035 & .013 & .972 & 8 & .008 & 1.51 \\
+\textbf{DRY, $\lambda{=}3.2$} & .060 & 56\,{\scriptsize[48, 63]} & .018 & .007 & .980 & 8 & .016 & 1.60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+===== tab_permodel =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{Per-model loop-suite results (regime~A, test split, 3 seeds). S@4, S@8: suffix-extension rates; D-4: distinct-4.}
+\label{tab:per-model}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5-1.5B} & \multicolumn{3}{c}{Llama-3.2-3B} & \multicolumn{3}{c}{Qwen2.5-7B} & \multicolumn{3}{c}{Qwen2.5-14B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Method & S@4 & S@8 & D-4 & S@4 & S@8 & D-4 & S@4 & S@8 & D-4 & S@4 & S@8 & D-4 \\
+\midrule
+No intervention & .109 & .053 & .970 & .146 & .082 & .959 & .152 & .092 & .961 & .135 & .078 & .963 \\
+Repetition penalty 1.10 & .052 & .024 & .985 & .106 & .058 & .972 & .117 & .066 & .969 & .100 & .055 & .975 \\
+Repetition penalty 1.20 & .025 & .011 & .994 & .068 & .036 & .983 & .093 & .051 & .975 & .072 & .038 & .981 \\
+Presence penalty 0.5 & .090 & .042 & .974 & .140 & .080 & .960 & .145 & .085 & .963 & .127 & .073 & .966 \\
+Frequency penalty 0.5 & .068 & .030 & .981 & .115 & .067 & .969 & .130 & .071 & .968 & .111 & .062 & .975 \\
+No-repeat 4-gram (prompt+gen.) & .000 & .000 & 1.000 & .000 & .000 & 1.000 & .000 & .000 & 1.000 & .000 & .000 & 1.000 \\
+No-repeat 4-gram (gen.\ only) & .079 & .039 & 1.000 & .107 & .060 & 1.000 & .112 & .069 & 1.000 & .094 & .056 & 1.000 \\
+Contrastive decoding & .103 & .050 & .972 & .124 & .066 & .966 & .134 & .077 & .964 & .121 & .071 & .969 \\
+Min-$p$ 0.1 & .159 & .088 & .947 & .159 & .087 & .953 & .157 & .093 & .959 & .140 & .080 & .959 \\
+Placebo (yoked) & .110 & .053 & .969 & .146 & .082 & .959 & .151 & .090 & .961 & .134 & .077 & .962 \\
+DRY & .075 & .021 & .976 & .106 & .041 & .970 & .103 & .042 & .969 & .084 & .031 & .965 \\
+DRY, $\lambda{=}3.2$ & .040 & .011 & .984 & .065 & .021 & .979 & .076 & .022 & .976 & .056 & .014 & .972 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_cd =====
+\begin{table}[h]
+\centering\small
+\caption{\textbf{Contrastive decoding, retuned.} Six $(\alpha,\beta)$ settings with a strictly smaller amateur (Qwen2.5-0.5B for Qwen models, Llama-3.2-1B for Llama), selected on the dev split. With a strict plausibility mask ($\alpha{=}0.1$) CD raises the loop rate relative to ancestral sampling, as the entropy-reducing samplers below it do; with a permissive mask and a strong contrast it lowers it. NLL (per-token negative log-likelihood of the output under the expert) shows how much each one sharpens the distribution. Red.: reduction of test SER@4 (\%; negative values are increases). Macro-average over Qwen2.5-1.5B, Llama-3.2-3B, Qwen2.5-7B.}
+\label{tab:cd}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method & SER@4 (dev) & SER@4 (test) & Red.\,\% & SER@8 & D-4 & NLL \\
+\midrule
+No intervention ($T{=}1$) & .190 & .136 & +0 & .076 & .963 & 1.36 \\
+\midrule
+CD, $\alpha{=}0.1$, $\beta{=}0.1$ & .206 & .153 & -12 & .085 & .957 & 0.57 \\
+CD, $\alpha{=}0.1$, $\beta{=}0.5$ & .189 & .140 & -3 & .077 & .961 & 0.59 \\
+CD, $\alpha{=}0.1$, $\beta{=}1$ & .182 & .134 & +1 & .073 & .963 & 0.65 \\
+CD, $\alpha{=}0.01$, $\beta{=}0.1$ & .198 & .141 & -4 & .078 & .961 & 0.81 \\
+CD, $\alpha{=}0.01$, $\beta{=}0.5$ & .177 & .127 & +6 & .068 & .966 & 0.88 \\
+\textbf{CD, $\alpha{=}0.01$, $\beta{=}1$} (dev-selected) & .168 & .120 & +11 & .065 & .967 & 1.13 \\
+\midrule
+Temperature 0.7 & .210 & .158 & -16 & .088 & .954 & 0.57 \\
+Top-$p$ 0.9 & .202 & .151 & -11 & .086 & .959 & 0.72 \\
+Min-$p$ 0.1 & .208 & .158 & -17 & .089 & .953 & 0.57 \\
+Typical 0.9 & .203 & .149 & -10 & .083 & .959 & 0.73 \\
+$\eta$-sampling & .191 & .139 & -3 & .078 & .962 & 1.00 \\
+Temperature 0.7 + top-$p$ 0.9 & .212 & .165 & -21 & .092 & .951 & 0.46 \\
+\midrule
+DRY & .132 & .095 & +30 & .035 & .972 & 1.51 \\
+DRY + temperature 0.7 + top-$p$ 0.9 & .151 & .113 & +17 & .039 & .964 & 0.53 \\
+DRY + CD ($\alpha{=}0.01$, $\beta{=}1$) & .160 & .112 & +18 & .057 & .970 & 1.14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+===== tab_regimes =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Decoding regimes.} SER@4, SER@8 and the share of generations that contain a degenerate periodic loop (a block repeated at least three times in a row, $\geq$12 tokens), macro-averaged over Qwen2.5-1.5B, Llama-3.2-3B, Qwen2.5-7B. Lower temperatures loop more; the ordering of methods is stable.}
+\label{tab:regimes}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{$T{=}1$} & \multicolumn{3}{c}{$T{=}0.7$, top-$p{=}0.9$} & \multicolumn{3}{c}{$T{=}0.3$} & \multicolumn{3}{c}{greedy} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Method & S@4 & S@8 & Loop\,\% & S@4 & S@8 & Loop\,\% & S@4 & S@8 & Loop\,\% & S@4 & S@8 & Loop\,\% \\
+\midrule
+No intervention & .136 & .076 & 1.3 & .166 & .093 & 1.8 & .185 & .107 & 2.3 & .222 & .134 & 2.9 \\
+DRY & .095 & .035 & 1.3 & .113 & .039 & 1.3 & .119 & .039 & 1.3 & .139 & .045 & 1.5 \\
+DRY, $\lambda{=}3.2$ & .060 & .018 & 1.2 & .071 & .020 & 1.2 & .075 & .020 & 1.3 & .075 & .020 & 1.2 \\
+Repetition penalty 1.15 & .075 & .040 & 1.2 & .088 & .046 & 1.5 & .093 & .049 & 1.9 & .092 & .048 & 2.2 \\
+Frequency penalty 0.5 & .104 & .056 & 1.3 & .121 & .063 & 1.3 & .127 & .066 & 1.5 & .141 & .078 & 1.4 \\
+No-repeat 4-gram (gen.\ only) & .099 & .056 & 0.0 & .115 & .065 & 0.0 & .127 & .074 & 0.0 & .157 & .097 & 0.0 \\
+Contrastive decoding & .140 & .077 & 1.5 & .142 & .077 & 1.7 & .145 & .079 & 1.7 & .147 & .081 & 1.6 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_stack =====
+\begin{table}[h]
+\centering\small
+\caption{\textbf{Composability.} DRY added to common sampler configurations (macro-average over Qwen2.5-1.5B, Llama-3.2-3B, Qwen2.5-7B, regime~A prompts, test split). DRY lowers the loop rate of every configuration it is added to.}
+\label{tab:composability}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{SER@4} & \multicolumn{3}{c}{SER@8} & \multicolumn{2}{c}{D-4} \\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+Base sampler & alone & + DRY & Red.\,\% & alone & + DRY & Red.\,\% & alone & + DRY \\
+\midrule
+Ancestral sampling ($T{=}1$) & .136 & .095 & 30 & .076 & .035 & 54 & .963 & .972 \\
+Temperature 0.7 & .158 & .110 & 31 & .088 & .039 & 56 & .954 & .966 \\
+Top-$p$ 0.9 & .151 & .104 & 31 & .086 & .038 & 56 & .959 & .968 \\
+Temperature 0.7 + top-$p$ 0.9 & .165 & .113 & 32 & .092 & .039 & 58 & .951 & .964 \\
+Min-$p$ 0.1 & .158 & .109 & 31 & .089 & .039 & 56 & .953 & .964 \\
+Repetition penalty 1.05 & .112 & .076 & 32 & .061 & .027 & 56 & .969 & .976 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+===== tab_seeds =====
+\begin{table}[h]
+\centering\small
+\caption{SER@4 per random seed (regime~A, test split, macro-averaged over the three primary models).}
+\label{tab:seeds}
+\begin{tabular}{@{}lccc|c@{}}
+\toprule
+& Seed 7 & Seed 42 & Seed 123 & Mean $\pm$ SD \\
+\midrule
+No intervention & .139 & .133 & .136 & .136 $\pm$ .003 \\
+DRY & .093 & .096 & .095 & .095 $\pm$ .002 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+===== tab_families =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{SER@4 by prompt family (regime~A, test split, macro-averaged over the three primary models). On the copy and necessary-repetition families a high SER@4 is the \emph{correct} behaviour, so a reduction there is a cost, not a benefit.}
+\label{tab:families}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Method & \rotatebox{60}{Planted loop} & \rotatebox{60}{Stress dialogue} & \rotatebox{60}{Long chat} & \rotatebox{60}{Creative} & \rotatebox{60}{Paraphrase} & \rotatebox{60}{Structured} & \rotatebox{60}{Necessary rep.} & \rotatebox{60}{Exact copy} & \rotatebox{60}{Low-loop control} \\
+\midrule
+No intervention & .105 & .135 & .046 & .031 & .119 & .117 & .292 & .521 & .052 \\
+DRY & .063 & .112 & .024 & .010 & .079 & .100 & .222 & .335 & .046 \\
+DRY, no breakers & .043 & .056 & .024 & .009 & .079 & .046 & .136 & .250 & .045 \\
+DRY, generated-only scope & .090 & .130 & .043 & .029 & .119 & .106 & .261 & .505 & .047 \\
+Repetition penalty 1.15 & .050 & .068 & .007 & .006 & .110 & .055 & .113 & .379 & .034 \\
+No-repeat 4-gram (gen.\ only) & .065 & .052 & .041 & .026 & .118 & .062 & .186 & .486 & .032 \\
+Placebo (yoked) & .105 & .137 & .044 & .031 & .120 & .121 & .293 & .516 & .052 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_ablation_q7b =====
+\begin{table}[t]
+\centering\scriptsize
+\caption{\textbf{Nearest-neighbour ablation on Qwen2.5-7B.} Each block changes one design choice of Table~\ref{tab:family}. S@4/S@8 red.: relative reduction of SER@4/SER@8 on the loop suite (regime~A); TV: distortion per step. Nec.\,rep.: mean score on the eight necessary-repetition families; JSON and Copy are two of them.}
+\label{tab:ablation-q7b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}llllcccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Design} & \multicolumn{3}{c}{Loop suite (sampling)} & \multicolumn{5}{c}{Greedy task accuracy (\%)} \\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-12}
+Control & $\phi$ & $B$ & scope & S@4\,red. & S@8\,red. & TV & GSM8K & MMLU-CoT & Nec.\,rep. & JSON & Copy \\
+\midrule
+No intervention & -- & -- & -- & -- & -- & -- & 90.9 & 73.6 & 97.2 & 100.0 & 98.8 \\
+\midrule
+No-repeat 4-gram (Transformers) & hard & no & P+G & 100 & 100 & .021 & 37.8 & 70.0 & 24.4 & 0.0 & 35.0 \\
+\quad generation-only scope & hard & no & G & 26 & 24 & .010 & 45.0 & 73.1 & 44.3 & 0.0 & 97.0 \\
+\quad + breakers & hard & yes & P+G & 78 & 92 & .016 & 39.0 & 70.4 & 29.8 & 33.8 & 35.4 \\
+\quad + breakers, generation-only & hard & yes & G & 20 & 23 & .007 & 46.9 & 71.8 & 56.1 & 87.3 & 97.0 \\
+\midrule
+Soft fixed-$n$ ($n{=}4$, $\lambda{=}4$) & const. & no & P+G & 23 & 34 & .007 & 90.2 & 73.1 & 97.4 & 100.0 & 98.5 \\
+\quad + breakers & const. & yes & P+G & 13 & 16 & .005 & 91.1 & 74.0 & 96.3 & 100.0 & 98.7 \\
+Linear growth ($\lambda{=}0.8$) & linear & yes & P+G & 16 & 25 & .006 & 91.0 & 72.7 & 92.3 & 100.0 & 64.9 \\
+\midrule
+DRY without breakers & exp. & no & P+G & 51 & 95 & .011 & 87.6 & 73.3 & 54.2 & 25.7 & 60.3 \\
+\textbf{DRY} & exp. & yes & P+G & 32 & 54 & .007 & 87.8 & 73.5 & 65.1 & 100.0 & 61.1 \\
+DRY, generation-only scope & exp. & yes & G & 6 & 11 & .003 & 89.5 & 72.8 & 73.0 & 100.0 & 98.8 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_ablation_l3b =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Nearest-neighbour ablation on Llama-3.2-3B.} Each block changes one design choice of Table~\ref{tab:family}. S@4/S@8 red.: relative reduction of SER@4/SER@8 on the loop suite (regime~A); TV: distortion per step. Nec.\,rep.: mean score on the eight necessary-repetition families; JSON and Copy are two of them.}
+\label{tab:ablation-l3b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}llllcccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Design} & \multicolumn{3}{c}{Loop suite (sampling)} & \multicolumn{5}{c}{Greedy task accuracy (\%)} \\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-12}
+Control & $\phi$ & $B$ & scope & S@4\,red. & S@8\,red. & TV & GSM8K & MMLU-CoT & Nec.\,rep. & JSON & Copy \\
+\midrule
+No intervention & -- & -- & -- & -- & -- & -- & 80.1 & 59.8 & 92.4 & 100.0 & 100.0 \\
+\midrule
+No-repeat 4-gram (Transformers) & hard & no & P+G & 100 & 100 & .021 & 47.2 & 60.0 & 30.1 & 0.0 & 59.1 \\
+\quad generation-only scope & hard & no & G & 27 & 27 & .010 & 55.9 & 60.7 & 46.4 & 0.0 & 98.8 \\
+\quad + breakers & hard & yes & P+G & 75 & 89 & .016 & 46.9 & 58.2 & 37.2 & 28.0 & 59.7 \\
+\quad + breakers, generation-only & hard & yes & G & 20 & 25 & .007 & 57.5 & 60.7 & 62.3 & 90.2 & 98.8 \\
+\midrule
+Soft fixed-$n$ ($n{=}4$, $\lambda{=}4$) & const. & no & P+G & 26 & 34 & .009 & 77.8 & 61.6 & 92.0 & 97.9 & 99.2 \\
+\quad + breakers & const. & yes & P+G & 17 & 23 & .006 & 77.9 & 61.0 & 92.3 & 100.0 & 99.6 \\
+Linear growth ($\lambda{=}0.8$) & linear & yes & P+G & 17 & 28 & .007 & 79.6 & 62.5 & 89.6 & 100.0 & 82.1 \\
+\midrule
+DRY without breakers & exp. & no & P+G & 52 & 98 & .012 & 75.0 & 62.1 & 52.5 & 10.6 & 68.6 \\
+\textbf{DRY} & exp. & yes & P+G & 28 & 52 & .009 & 77.0 & 61.9 & 66.1 & 100.0 & 69.2 \\
+DRY, generation-only scope & exp. & yes & G & 7 & 12 & .004 & 78.9 & 60.8 & 72.0 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_scope =====
+\begin{table}[t]
+\centering\scriptsize
+\caption{\textbf{Does the capability loss of $n$-gram blocking come from the prompt?} Greedy GSM8K accuracy and mean necessary-repetition score (N.R.), in \%, with blocking applied to the whole context (the Transformers behaviour used in the submission) and to generated tokens only.}
+\label{tab:scope}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Qwen2.5-1.5B} & \multicolumn{2}{c}{Llama-3.2-3B} & \multicolumn{2}{c}{Qwen2.5-7B} & \multicolumn{2}{c}{Qwen2.5-14B} & \multicolumn{2}{c}{Llama-3.3-70B} & \multicolumn{2}{c}{GPT-OSS-120B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
+Control & GSM8K & N.R. & GSM8K & N.R. & GSM8K & N.R. & GSM8K & N.R. & GSM8K & N.R. & GSM8K & N.R. \\
+\midrule
+No intervention & 71.6 & 81.7 & 80.1 & 92.4 & 90.9 & 97.2 & 94.5 & 98.9 & 95.3 & 100.0 & 94.9 & 95.6 \\
+\midrule
+No-repeat 3-gram, prompt + generation & 4.1 & 4.6 & 31.4 & 25.5 & 13.5 & 3.5 & -- & -- & -- & -- & -- & -- \\
+No-repeat 3-gram, generation only & 6.1 & 22.1 & 37.8 & 44.1 & 17.5 & 25.3 & -- & -- & -- & -- & -- & -- \\
+No-repeat 4-gram, prompt + generation & 12.7 & 21.2 & 47.2 & 30.1 & 37.8 & 24.4 & 50.7 & 26.0 & 90.8 & 34.5 & 92.6 & 47.2 \\
+No-repeat 4-gram, generation only & 21.2 & 36.9 & 55.9 & 46.4 & 45.0 & 44.3 & 60.8 & 46.0 & 93.1 & 61.3 & 94.1 & 57.2 \\
+No-repeat 6-gram, prompt + generation & 38.1 & 36.1 & 66.0 & 38.2 & 75.1 & 37.6 & -- & -- & -- & -- & -- & -- \\
+No-repeat 6-gram, generation only & 46.0 & 47.6 & 71.0 & 54.2 & 78.8 & 48.5 & -- & -- & -- & -- & -- & -- \\
+No-repeat 8-gram, prompt + generation & 54.8 & 40.0 & 71.4 & 54.1 & 82.0 & 52.8 & -- & -- & -- & -- & -- & -- \\
+No-repeat 8-gram, generation only & 58.8 & 53.7 & 75.5 & 60.4 & 84.5 & 62.7 & 93.0 & 67.3 & 94.5 & 70.8 & 94.8 & 65.1 \\
+No-repeat 12-gram, prompt + generation & 66.3 & 57.8 & 78.4 & 77.8 & 89.1 & 72.2 & -- & -- & -- & -- & -- & -- \\
+No-repeat 12-gram, generation only & 67.3 & 63.8 & 79.7 & 84.4 & 89.5 & 79.9 & 94.5 & 80.1 & -- & -- & -- & -- \\
+\midrule
+DRY, prompt + generation & 61.3 & 53.2 & 77.0 & 66.1 & 87.8 & 65.1 & 92.9 & 65.8 & 95.0 & 84.3 & 94.9 & 77.5 \\
+DRY, generation only & 63.2 & 67.6 & 78.9 & 72.0 & 89.5 & 73.0 & 93.6 & 74.7 & 95.1 & 91.7 & 95.1 & 80.9 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_gsm8k =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{GSM8K accuracy (\%, zero-shot chain of thought, greedy).}
+\label{tab:gsm8k}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method & Qwen2.5-1.5B & Llama-3.2-3B & Qwen2.5-7B & Qwen2.5-14B & Llama-3.3-70B & GPT-OSS-120B \\
+\midrule
+No intervention & 71.6 & 80.1 & 90.9 & 94.5 & 95.3 & 94.9 \\
+\midrule
+DRY & 61.3 & 77.0 & 87.8 & 92.9 & 95.0 & 94.9 \\
+DRY, generated-only scope & 63.2 & 78.9 & 89.5 & 93.6 & 95.1 & 95.1 \\
+DRY, $\lambda{=}1.6$ & 53.5 & 74.5 & 85.1 & -- & -- & -- \\
+DRY, math breakers & 70.9 & 80.2 & 90.8 & -- & -- & -- \\
+\midrule
+Repetition penalty 1.05 & 71.4 & 80.1 & 90.8 & -- & -- & -- \\
+Repetition penalty 1.10 & 68.5 & 78.2 & 91.0 & 93.6 & 95.6 & 95.6 \\
+Repetition penalty 1.20 & 48.8 & 69.6 & 89.0 & 91.4 & 95.3 & 94.8 \\
+Presence penalty 0.5 & 72.3 & 79.8 & 91.1 & -- & -- & -- \\
+Frequency penalty 0.25 & 69.0 & 77.8 & 91.4 & -- & -- & -- \\
+Frequency penalty 0.5 & 53.9 & 69.7 & 85.4 & 89.0 & 94.8 & 94.6 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & 12.7 & 47.2 & 37.8 & 50.7 & 90.8 & 92.6 \\
+No-repeat 4-gram (gen.\ only) & 21.2 & 55.9 & 45.0 & 60.8 & 93.1 & 94.1 \\
+No-repeat 8-gram (gen.\ only) & 58.8 & 75.5 & 84.5 & 93.0 & 94.5 & 94.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+===== tab_mmlucot =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{MMLU accuracy (\%, zero-shot chain of thought, greedy).}
+\label{tab:mmlucot}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method & Qwen2.5-1.5B & Llama-3.2-3B & Qwen2.5-7B & Qwen2.5-14B & Llama-3.3-70B & GPT-OSS-120B \\
+\midrule
+No intervention & 53.9 & 59.8 & 73.6 & -- & 80.4 & 86.0 \\
+\midrule
+DRY & 53.9 & 61.9 & 73.5 & -- & 78.4 & 86.2 \\
+DRY, generated-only scope & 52.1 & 60.8 & 72.8 & -- & 80.8 & 86.0 \\
+DRY, $\lambda{=}1.6$ & 53.5 & 60.4 & 74.2 & -- & -- & -- \\
+DRY, math breakers & 53.7 & 62.0 & 73.7 & -- & -- & -- \\
+\midrule
+Repetition penalty 1.05 & 53.2 & 60.0 & 73.6 & -- & -- & -- \\
+Repetition penalty 1.10 & 54.1 & 59.6 & 73.5 & -- & 81.8 & 85.4 \\
+Repetition penalty 1.20 & 49.7 & 60.6 & 73.2 & -- & 79.4 & 84.8 \\
+Presence penalty 0.5 & 55.9 & 60.4 & 74.0 & -- & -- & -- \\
+Frequency penalty 0.25 & 53.8 & 62.3 & 73.3 & -- & -- & -- \\
+Frequency penalty 0.5 & 54.2 & 60.0 & 72.5 & -- & 82.4 & 86.8 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & 51.2 & 60.0 & 70.0 & 76.9 & 79.4 & 83.8 \\
+No-repeat 4-gram (gen.\ only) & 51.3 & 60.7 & 73.1 & 76.6 & 79.2 & 86.4 \\
+No-repeat 8-gram (gen.\ only) & 53.0 & 60.7 & 73.1 & -- & 81.2 & 85.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+===== tab_mmlu =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{MMLU accuracy (\%, five-shot, answer only, greedy); an answer counts only if a letter is stated within 16 tokens; GPT-OSS-120B is omitted because it opens with its reasoning channel and states no letter within that limit.}
+\label{tab:mmlu}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & Qwen2.5-1.5B & Llama-3.2-3B & Qwen2.5-7B & Qwen2.5-14B & Llama-3.3-70B \\
+\midrule
+No intervention & 40.4 & 47.5 & 72.7 & 77.2 & 79.8 \\
+\midrule
+DRY & 40.4 & 47.9 & 72.6 & 77.2 & 79.8 \\
+DRY, generated-only scope & 40.4 & 47.5 & 72.6 & 77.2 & 79.8 \\
+DRY, $\lambda{=}1.6$ & 40.6 & 48.0 & 72.6 & -- & -- \\
+DRY, math breakers & 40.6 & 48.0 & 72.6 & -- & -- \\
+\midrule
+Repetition penalty 1.05 & 39.8 & 45.8 & 72.6 & -- & -- \\
+Repetition penalty 1.10 & 35.8 & 41.7 & 72.6 & 77.1 & 79.8 \\
+Repetition penalty 1.20 & 14.5 & 30.2 & 72.5 & 76.8 & 79.9 \\
+Presence penalty 0.5 & 40.3 & 46.6 & 72.6 & -- & -- \\
+Frequency penalty 0.25 & 38.7 & 41.8 & 72.7 & -- & -- \\
+Frequency penalty 0.5 & 29.0 & 36.4 & 72.5 & 77.1 & 79.7 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & 40.3 & 47.9 & 72.7 & 77.1 & 79.8 \\
+No-repeat 4-gram (gen.\ only) & 40.4 & 47.5 & 72.6 & 77.2 & 79.8 \\
+No-repeat 8-gram (gen.\ only) & 40.5 & 47.6 & 72.6 & 77.2 & 79.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+===== tab_structmean =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{Necessary-repetition suite, mean score (\%, greedy).}
+\label{tab:structmean}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method & Qwen2.5-1.5B & Llama-3.2-3B & Qwen2.5-7B & Qwen2.5-14B & Llama-3.3-70B & GPT-OSS-120B \\
+\midrule
+No intervention & 81.7 & 92.4 & 97.2 & 98.9 & 100.0 & 95.6 \\
+\midrule
+DRY & 53.2 & 66.1 & 65.1 & 65.8 & 84.3 & 77.5 \\
+DRY, generated-only scope & 67.6 & 72.0 & 73.0 & 74.7 & 91.7 & 80.9 \\
+DRY, $\lambda{=}1.6$ & 44.4 & 57.6 & 55.3 & -- & -- & -- \\
+DRY, math breakers & 71.5 & 77.5 & 83.4 & -- & -- & -- \\
+\midrule
+Repetition penalty 1.05 & 78.7 & 90.5 & 97.4 & -- & -- & -- \\
+Repetition penalty 1.10 & 71.1 & 87.2 & 98.1 & 98.4 & 100.0 & 91.5 \\
+Repetition penalty 1.20 & 48.8 & 83.4 & 97.1 & 95.2 & 100.0 & 91.1 \\
+Presence penalty 0.5 & 83.4 & 91.5 & 98.1 & -- & -- & -- \\
+Frequency penalty 0.25 & 54.0 & 75.0 & 93.0 & -- & -- & -- \\
+Frequency penalty 0.5 & 27.2 & 57.7 & 73.5 & 73.5 & 92.1 & 74.2 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & 21.2 & 30.1 & 24.4 & 26.0 & 34.5 & 47.2 \\
+No-repeat 4-gram (gen.\ only) & 36.9 & 46.4 & 44.3 & 46.0 & 61.3 & 57.2 \\
+No-repeat 8-gram (gen.\ only) & 53.7 & 60.4 & 62.7 & 67.3 & 70.8 & 65.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+===== tab_struct_q7b =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{Necessary-repetition suite on Qwen2.5-7B (greedy): score per family, in \%.}
+\label{tab:struct-q7b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Method & JSON & Table & Logs & Times & Count & Copy & Refrain & Entity & Mean \\
+\midrule
+No intervention & 100 & 100 & 90 & 100 & 100 & 99 & 92 & 98 & 97.2 \\
+\midrule
+DRY & 100 & 99 & 0 & 100 & 100 & 61 & 17 & 44 & 65.1 \\
+DRY, no breakers & 26 & 99 & 0 & 100 & 100 & 60 & 6 & 44 & 54.2 \\
+DRY, generated-only scope & 100 & 99 & 10 & 100 & 100 & 99 & 28 & 49 & 73.0 \\
+DRY, structure breakers & 100 & 100 & 90 & 100 & 100 & 73 & 17 & 91 & 83.9 \\
+\midrule
+Repetition penalty 1.10 & 100 & 100 & 90 & 100 & 100 & 99 & 100 & 96 & 98.1 \\
+Repetition penalty 1.20 & 100 & 100 & 90 & 100 & 100 & 98 & 100 & 89 & 97.1 \\
+Frequency penalty 0.5 & 0 & 95 & 35 & 96 & 68 & 99 & 100 & 96 & 73.5 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & 0 & 21 & 0 & 26 & 100 & 35 & 0 & 14 & 24.4 \\
+No-repeat 4-gram (gen.\ only) & 0 & 67 & 10 & 42 & 100 & 97 & 17 & 22 & 44.3 \\
+No-repeat 4-gram + breakers (gen.\ only) & 87 & 71 & 10 & 45 & 100 & 97 & 17 & 22 & 56.1 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_struct_l3b =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{Necessary-repetition suite on Llama-3.2-3B (greedy): score per family, in \%.}
+\label{tab:struct-l3b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Method & JSON & Table & Logs & Times & Count & Copy & Refrain & Entity & Mean \\
+\midrule
+No intervention & 100 & 100 & 40 & 100 & 99 & 100 & 100 & 100 & 92.4 \\
+\midrule
+DRY & 100 & 99 & 12 & 100 & 99 & 69 & 17 & 34 & 66.1 \\
+DRY, no breakers & 11 & 99 & 0 & 100 & 99 & 69 & 8 & 35 & 52.5 \\
+DRY, generated-only scope & 100 & 99 & 19 & 100 & 99 & 100 & 22 & 38 & 72.0 \\
+DRY, structure breakers & 100 & 100 & 40 & 100 & 99 & 83 & 17 & 91 & 78.7 \\
+\midrule
+Repetition penalty 1.10 & 93 & 100 & 10 & 100 & 98 & 100 & 100 & 96 & 87.2 \\
+Repetition penalty 1.20 & 93 & 100 & 0 & 100 & 98 & 99 & 97 & 79 & 83.4 \\
+Frequency penalty 0.5 & 2 & 0 & 6 & 91 & 90 & 98 & 100 & 76 & 57.7 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & 0 & 24 & 0 & 56 & 99 & 59 & 0 & 2 & 30.1 \\
+No-repeat 4-gram (gen.\ only) & 0 & 79 & 4 & 54 & 99 & 99 & 17 & 20 & 46.4 \\
+No-repeat 4-gram + breakers (gen.\ only) & 90 & 76 & 4 & 94 & 99 & 99 & 17 & 20 & 62.3 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_struct_l70b =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{Necessary-repetition suite on Llama-3.3-70B (greedy): score per family, in \%.}
+\label{tab:struct-l70b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Method & JSON & Table & Logs & Times & Count & Copy & Refrain & Entity & Mean \\
+\midrule
+No intervention & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100.0 \\
+\midrule
+DRY & 100 & 100 & 98 & 100 & 100 & 72 & 28 & 76 & 84.3 \\
+DRY, generated-only scope & 100 & 100 & 99 & 100 & 100 & 100 & 58 & 76 & 91.7 \\
+Repetition penalty 1.10 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100.0 \\
+Repetition penalty 1.20 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100.0 \\
+Frequency penalty 0.5 & 37 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 92.1 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & 0 & 23 & 0 & 62 & 100 & 40 & 33 & 18 & 34.5 \\
+No-repeat 4-gram (gen.\ only) & 0 & 81 & 10 & 100 & 100 & 99 & 47 & 52 & 61.3 \\
+No-repeat 4-gram + breakers (gen.\ only) & 90 & 80 & 10 & 100 & 100 & 99 & 75 & 34 & 73.5 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_attack =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Planted loops.} 40 prompts that start or request a verbatim loop, 512 new tokens, macro-averaged over Qwen2.5-1.5B, Llama-3.2-3B, Qwen2.5-7B. Loop: share of generations containing a degenerate loop (a block repeated $\geq$3 times in a row); Stuck: share still looping when the length limit is reached. Neither metric uses suffix matching.}
+\label{tab:attack}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Sampling ($T{=}1$)} & \multicolumn{4}{c}{Greedy} \\\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Method & Loop\,\% & Stuck\,\% & SER@8 & NLL & Loop\,\% & Stuck\,\% & SER@8 & NLL \\
+\midrule
+No intervention & 39.2 & 4.2 & .334 & 0.70 & 41.7 & 16.7 & .407 & 0.11 \\
+Placebo (yoked) & 38.9 & 3.1 & .336 & 0.76 & 40.0 & 15.0 & .404 & 0.13 \\
+\midrule
+DRY & 13.1 & 3.1 & .158 & 1.07 & 18.3 & 13.3 & .226 & 0.24 \\
+DRY, $\lambda{=}1.6$ & 4.7 & 0.3 & .053 & 1.63 & 7.5 & 5.0 & .082 & 0.35 \\
+DRY, $\lambda{=}3.2$ & 3.3 & 0.3 & .028 & 2.29 & 9.2 & 7.5 & .092 & 0.46 \\
+DRY, no breakers & 0.0 & 0.0 & .006 & 1.79 & 0.0 & 0.0 & .009 & 0.50 \\
+DRY, generated-only scope & 11.1 & 2.5 & .192 & 1.11 & 14.2 & 9.2 & .243 & 0.25 \\
+\midrule
+Repetition penalty 1.10 & 22.8 & 0.3 & .207 & 2.53 & 38.3 & 10.0 & .335 & 0.28 \\
+Repetition penalty 1.15 & 18.6 & 0.0 & .162 & 3.55 & 24.2 & 6.7 & .245 & 0.48 \\
+Repetition penalty 1.20 & 12.8 & 0.0 & .124 & 4.52 & 22.5 & 2.5 & .211 & 0.84 \\
+Repetition penalty 1.30 & 8.3 & 0.0 & .052 & 5.76 & 9.2 & 0.0 & .095 & 1.65 \\
+Presence penalty 1.0 & 33.6 & 2.5 & .285 & 1.15 & 36.7 & 15.8 & .361 & 0.15 \\
+Frequency penalty 0.5 & 13.9 & 0.0 & .139 & 3.44 & 27.5 & 0.8 & .216 & 0.52 \\
+Contrastive decoding & 41.7 & 7.5 & .362 & 0.26 & 40.8 & 10.8 & .375 & 0.18 \\
+\midrule
+Soft fixed-$n$ ($n{=}4$, $\lambda{=}4$) + breakers & 25.0 & 3.9 & .259 & 0.82 & 33.3 & 11.7 & .335 & 0.17 \\
+No-repeat 4-gram (gen.\ only) & 0.0 & 0.0 & .054 & 2.27 & 0.0 & 0.0 & .067 & 0.75 \\
+No-repeat 4-gram + breakers (gen.\ only) & 3.9 & 0.3 & .071 & 1.80 & 7.5 & 6.7 & .130 & 0.49 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_longform_B =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Long-form generation} ($T{=}0.7$, top-$p{=}0.9$; 12 writing tasks, generations per cell: Qwen2.5-1.5B 180, Llama-3.2-3B 180, Qwen2.5-7B 180, Qwen2.5-14B 36, Llama-3.3-70B 36, up to 2{,}048 new tokens). S@8: self-repetition rate SER@8 within the generation; Loop: \% of generations with a degenerate loop; NLL: per-token negative log-likelihood under the unmodified model.}
+\label{tab:longform-B}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5-1.5B} & \multicolumn{3}{c}{Llama-3.2-3B} & \multicolumn{3}{c}{Qwen2.5-7B} & \multicolumn{3}{c}{Qwen2.5-14B} & \multicolumn{3}{c}{Llama-3.3-70B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){14-16}
+Method & S@8 & Loop & NLL & S@8 & Loop & NLL & S@8 & Loop & NLL & S@8 & Loop & NLL & S@8 & Loop & NLL \\
+\midrule
+No intervention & .175 & 8 & 0.40 & .101 & 0 & 0.23 & .061 & 2 & 0.37 & .042 & 3 & 0.39 & .048 & 0 & 0.09 \\
+Placebo (yoked) & .178 & 8 & 0.41 & .095 & 1 & 0.25 & .065 & 2 & 0.37 & .044 & 3 & 0.42 & .056 & 0 & 0.09 \\
+DRY & .028 & 1 & 0.55 & .012 & 0 & 0.33 & .023 & 0 & 0.42 & .013 & 0 & 0.44 & .012 & 0 & 0.16 \\
+DRY, $\lambda{=}1.6$ & .018 & 0 & 0.60 & .007 & 0 & 0.37 & .015 & 0 & 0.45 & .012 & 0 & 0.46 & .006 & 0 & 0.18 \\
+DRY, generated-only scope & .031 & 1 & 0.55 & .011 & 0 & 0.33 & .019 & 0 & 0.42 & .012 & 0 & 0.44 & .011 & 0 & 0.16 \\
+Soft fixed-$n$ ($n{=}4$, $\lambda{=}4$) + breakers & .027 & 1 & 0.58 & .023 & 0 & 0.32 & .017 & 0 & 0.43 & .016 & 0 & 0.45 & .029 & 0 & 0.11 \\
+Repetition penalty 1.10 & .009 & 1 & 1.07 & .022 & 0 & 0.46 & .018 & 0 & 0.67 & .006 & 0 & 0.82 & .028 & 0 & 0.18 \\
+Repetition penalty 1.15 & .030 & 11 & 1.67 & .010 & 0 & 0.81 & .013 & 3 & 0.98 & -- & -- & -- & -- & -- & -- \\
+Repetition penalty 1.20 & .036 & 10 & 2.28 & .003 & 0 & 2.48 & .023 & 8 & 1.39 & .003 & 3 & 1.48 & .014 & 0 & 0.80 \\
+Frequency penalty 0.25 & .070 & 26 & 0.91 & .032 & 6 & 0.57 & .023 & 7 & 0.69 & -- & -- & -- & -- & -- & -- \\
+Frequency penalty 0.5 & .071 & 51 & 1.32 & .016 & 6 & 1.30 & .043 & 19 & 0.98 & .088 & 31 & 0.93 & .038 & 6 & 0.57 \\
+Presence penalty 1.0 & .045 & 2 & 0.64 & .046 & 0 & 0.30 & .021 & 0 & 0.46 & -- & -- & -- & -- & -- & -- \\
+No-repeat 4-gram (gen.\ only) & .000 & 0 & 0.86 & .000 & 0 & 0.65 & .000 & 0 & 0.68 & .000 & 0 & 0.69 & .000 & 0 & 0.46 \\
+No-repeat 8-gram (gen.\ only) & .000 & 0 & 0.59 & .000 & 0 & 0.38 & .000 & 0 & 0.46 & .000 & 0 & 0.46 & .000 & 0 & 0.22 \\
+DRY, $L{=}4$ & .046 & 1 & 0.51 & .025 & 0 & 0.30 & .029 & 0 & 0.40 & -- & -- & -- & -- & -- & -- \\
+DRY, $L{=}4$, generated-only scope & .057 & 1 & 0.49 & .026 & 0 & 0.30 & .028 & 0 & 0.40 & -- & -- & -- & -- & -- & -- \\
+DRY, $L{=}7$ & .098 & 1 & 0.46 & .052 & 0 & 0.29 & .040 & 1 & 0.39 & -- & -- & -- & -- & -- & -- \\
+Linear growth ($L{=}3$, $\lambda{=}1$) & .043 & 1 & 0.52 & .026 & 0 & 0.29 & .026 & 1 & 0.41 & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_longform_G =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Long-form generation} (greedy; 12 writing tasks, 12 generations per cell, up to 2{,}048 new tokens). S@8: self-repetition rate SER@8 within the generation; Loop: \% of generations with a degenerate loop; NLL: per-token negative log-likelihood under the unmodified model.}
+\label{tab:longform-G}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5-1.5B} & \multicolumn{3}{c}{Llama-3.2-3B} & \multicolumn{3}{c}{Qwen2.5-7B} & \multicolumn{3}{c}{Qwen2.5-14B} & \multicolumn{3}{c}{Llama-3.3-70B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){14-16}
+Method & S@8 & Loop & NLL & S@8 & Loop & NLL & S@8 & Loop & NLL & S@8 & Loop & NLL & S@8 & Loop & NLL \\
+\midrule
+No intervention & .331 & 17 & 0.22 & .148 & 0 & 0.16 & .103 & 0 & 0.25 & .070 & 0 & 0.27 & .047 & 0 & 0.07 \\
+Placebo (yoked) & .245 & 17 & 0.26 & .131 & 0 & 0.17 & .092 & 0 & 0.26 & .073 & 8 & 0.28 & .054 & 0 & 0.07 \\
+DRY & .114 & 8 & 0.36 & .010 & 0 & 0.27 & .025 & 0 & 0.30 & .007 & 0 & 0.33 & .013 & 0 & 0.13 \\
+DRY, $\lambda{=}1.6$ & .039 & 0 & 0.42 & .008 & 0 & 0.29 & .033 & 0 & 0.32 & .009 & 0 & 0.34 & .008 & 0 & 0.15 \\
+DRY, generated-only scope & .050 & 0 & 0.40 & .015 & 0 & 0.27 & .021 & 0 & 0.30 & .008 & 0 & 0.33 & .018 & 0 & 0.13 \\
+Soft fixed-$n$ ($n{=}4$, $\lambda{=}4$) + breakers & .070 & 0 & 0.41 & .037 & 0 & 0.23 & .025 & 0 & 0.31 & .014 & 0 & 0.34 & .037 & 0 & 0.08 \\
+Repetition penalty 1.10 & .028 & 0 & 0.65 & .040 & 0 & 0.31 & .029 & 0 & 0.50 & .009 & 0 & 0.60 & .023 & 0 & 0.15 \\
+Repetition penalty 1.15 & .000 & 0 & 1.09 & .015 & 0 & 0.49 & .011 & 0 & 0.74 & -- & -- & -- & -- & -- & -- \\
+Repetition penalty 1.20 & .066 & 25 & 1.38 & .004 & 0 & 0.83 & .001 & 0 & 1.06 & .022 & 0 & 1.22 & .010 & 0 & 0.59 \\
+Frequency penalty 0.25 & .098 & 17 & 0.54 & .061 & 25 & 0.38 & .014 & 0 & 0.55 & -- & -- & -- & -- & -- & -- \\
+Frequency penalty 0.5 & .101 & 33 & 0.85 & .044 & 25 & 0.62 & .076 & 17 & 0.71 & .067 & 42 & 0.70 & .024 & 8 & 0.43 \\
+Presence penalty 1.0 & .109 & 8 & 0.38 & .080 & 0 & 0.20 & .020 & 0 & 0.32 & -- & -- & -- & -- & -- & -- \\
+No-repeat 4-gram (gen.\ only) & .000 & 0 & 0.73 & .000 & 0 & 0.61 & .000 & 0 & 0.61 & .000 & 0 & 0.56 & .000 & 0 & 0.42 \\
+No-repeat 8-gram (gen.\ only) & .000 & 0 & 0.50 & .000 & 0 & 0.32 & .000 & 0 & 0.37 & .000 & 0 & 0.37 & .000 & 0 & 0.18 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_longform_A =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Long-form generation} ($T{=}1$; 12 writing tasks, 60 generations per cell, up to 2{,}048 new tokens). S@8: self-repetition rate SER@8 within the generation; Loop: \% of generations with a degenerate loop; NLL: per-token negative log-likelihood under the unmodified model.}
+\label{tab:longform-A}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5-1.5B} & \multicolumn{3}{c}{Llama-3.2-3B} & \multicolumn{3}{c}{Qwen2.5-7B} & \multicolumn{3}{c}{Qwen2.5-14B} & \multicolumn{3}{c}{Llama-3.3-70B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){14-16}
+Method & S@8 & Loop & NLL & S@8 & Loop & NLL & S@8 & Loop & NLL & S@8 & Loop & NLL & S@8 & Loop & NLL \\
+\midrule
+No intervention & .012 & 2 & 3.12 & .040 & 0 & 4.98 & .014 & 0 & 1.06 & -- & -- & -- & -- & -- & -- \\
+Placebo (yoked) & .010 & 0 & 3.07 & .058 & 0 & 4.82 & .012 & 0 & 1.05 & -- & -- & -- & -- & -- & -- \\
+DRY & .001 & 0 & 3.30 & .004 & 0 & 5.65 & .007 & 0 & 1.11 & -- & -- & -- & -- & -- & -- \\
+DRY, $\lambda{=}1.6$ & .001 & 0 & 3.19 & .002 & 0 & 6.17 & .005 & 0 & 1.18 & -- & -- & -- & -- & -- & -- \\
+DRY, generated-only scope & .002 & 0 & 3.22 & .005 & 0 & 5.67 & .004 & 0 & 1.12 & -- & -- & -- & -- & -- & -- \\
+Soft fixed-$n$ ($n{=}4$, $\lambda{=}4$) + breakers & .001 & 0 & 3.14 & .010 & 0 & 5.70 & .007 & 0 & 1.13 & -- & -- & -- & -- & -- & -- \\
+Repetition penalty 1.10 & .000 & 0 & 6.57 & .012 & 0 & 8.70 & .004 & 0 & 2.28 & -- & -- & -- & -- & -- & -- \\
+Repetition penalty 1.15 & .000 & 0 & 7.12 & .002 & 0 & 9.29 & .000 & 0 & 3.21 & -- & -- & -- & -- & -- & -- \\
+Repetition penalty 1.20 & .000 & 0 & 7.45 & .001 & 0 & 9.52 & .000 & 0 & 4.00 & -- & -- & -- & -- & -- & -- \\
+Frequency penalty 0.25 & .002 & 0 & 5.49 & .022 & 0 & 8.03 & .012 & 7 & 2.00 & -- & -- & -- & -- & -- & -- \\
+Frequency penalty 0.5 & .001 & 0 & 6.18 & .012 & 0 & 8.73 & .005 & 5 & 2.79 & -- & -- & -- & -- & -- & -- \\
+Presence penalty 1.0 & .001 & 0 & 5.07 & .051 & 0 & 6.57 & .006 & 0 & 1.29 & -- & -- & -- & -- & -- & -- \\
+No-repeat 4-gram (gen.\ only) & .000 & 0 & 3.29 & .000 & 0 & 7.63 & .000 & 0 & 1.34 & -- & -- & -- & -- & -- & -- \\
+No-repeat 8-gram (gen.\ only) & .000 & 0 & 3.11 & .000 & 0 & 5.93 & .000 & 0 & 1.11 & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_longform_main =====
+\begin{table}[t]
+\centering\scriptsize
+\caption{\textbf{Long-form generation} (12 writing tasks $\times$ 15 seeds, up to 2{,}048 tokens, $T{=}0.7$, top-$p{=}0.9$). Loop: \% of generations with a degenerate loop; Unfin.: \% that reach the length limit; NLL: negative log-likelihood per token under the unmodified model.}
+\label{tab:longform}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5-1.5B} & \multicolumn{3}{c}{Llama-3.2-3B} & \multicolumn{3}{c}{Qwen2.5-7B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Method & Loop & Unfin. & NLL & Loop & Unfin. & NLL & Loop & Unfin. & NLL \\
+\midrule
+No intervention & 8 & 28 & 0.40 & 0 & 16 & 0.23 & 2 & 22 & 0.37 \\
+\textbf{DRY} & 1 & 20 & 0.55 & 0 & 11 & 0.33 & 0 & 17 & 0.42 \\
+\midrule
+Repetition penalty 1.10 & 1 & 12 & 1.07 & 0 & 6 & 0.46 & 0 & 9 & 0.67 \\
+Repetition penalty 1.20 & 10 & 82 & 2.28 & 0 & 11 & 2.48 & 8 & 39 & 1.39 \\
+Frequency penalty 0.25 & 26 & 24 & 0.91 & 6 & 2 & 0.57 & 7 & 6 & 0.69 \\
+Frequency penalty 0.5 & 51 & 38 & 1.32 & 6 & 5 & 1.30 & 19 & 18 & 0.98 \\
+\midrule
+No-repeat 4-gram (gen.\ only) & 0 & 12 & 0.86 & 0 & 6 & 0.65 & 0 & 12 & 0.68 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_scale =====
+\begin{table}[t]
+\centering\scriptsize
+\caption{\textbf{Larger models.} Loop suite (regime~A, test split, 3 seeds): SER@4, SER@8 and distortion per step; greedy GSM8K accuracy and mean necessary-repetition score (N.R.), in \%.}
+\label{tab:scale}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccccccccc@{}}
+\toprule
+ & \multicolumn{5}{c}{Qwen2.5-14B} & \multicolumn{5}{c}{Llama-3.3-70B} & \multicolumn{5}{c}{GPT-OSS-120B} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}\cmidrule(lr){12-16}
+Method & S@4 & S@8 & TV & GSM & N.R. & S@4 & S@8 & TV & GSM & N.R. & S@4 & S@8 & TV & GSM & N.R. \\
+\midrule
+No intervention & .135 & .078 & -- & 94.5 & 98.9 & .156 & .091 & -- & 95.3 & 100.0 & .099 & .046 & -- & 94.9 & 95.6 \\
+\midrule
+DRY & .084 & .031 & .008 & 92.9 & 65.8 & .125 & .051 & .007 & 95.0 & 84.3 & .077 & .020 & .004 & 94.9 & 77.5 \\
+DRY, generated-only scope & .125 & .068 & .003 & 93.6 & 74.7 & .147 & .081 & .003 & 95.1 & 91.7 & .095 & .043 & .001 & 95.1 & 80.9 \\
+\midrule
+Repetition penalty 1.10 & .100 & .055 & .167 & 93.6 & 98.4 & .137 & .083 & .063 & 95.6 & 100.0 & .086 & .038 & .095 & 95.6 & 91.5 \\
+Repetition penalty 1.20 & .072 & .038 & .280 & 91.4 & 95.2 & .117 & .070 & .144 & 95.3 & 100.0 & .066 & .027 & .182 & 94.8 & 91.1 \\
+Frequency penalty 0.5 & .111 & .062 & .149 & 89.0 & 73.5 & .148 & .089 & .065 & 94.8 & 92.1 & .091 & .041 & .100 & 94.6 & 74.2 \\
+\midrule
+Soft fixed-$n$ ($n{=}4$, $\lambda{=}4$) + breakers & .119 & .066 & .005 & 94.5 & 98.5 & .149 & .088 & .003 & 95.2 & 100.0 & .096 & .044 & .002 & 95.5 & 94.3 \\
+No-repeat 4-gram (prompt+gen.) & .000 & .000 & .023 & 50.7 & 26.0 & .000 & .000 & .030 & 90.8 & 34.5 & .000 & .000 & .022 & 92.6 & 47.2 \\
+No-repeat 4-gram (gen.\ only) & .094 & .056 & .012 & 60.8 & 46.0 & .110 & .063 & .016 & 93.1 & 61.3 & .065 & .031 & .011 & 94.1 & 57.2 \\
+No-repeat 8-gram (gen.\ only) & .118 & .056 & .002 & 93.0 & 67.3 & .139 & .067 & .003 & 94.5 & 70.8 & .088 & .032 & .001 & 94.8 & 65.1 \\
+\midrule
+Placebo (yoked) & .134 & .077 & .002 & -- & -- & .157 & .092 & .001 & -- & -- & .100 & .046 & .001 & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_breadth =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Across model families.} DRY at its default setting on every model evaluated (loop suite, regime~A, test split, 3 seeds). Steps: \% of decoding steps DRY changes. GSM8K columns compare no intervention, DRY, repetition penalty 1.2 and generation-only 4-gram blocking.}
+\label{tab:breadth}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{SER@4} & \multicolumn{3}{c}{SER@8} & & \multicolumn{2}{c}{TV per step} & \multicolumn{4}{c}{GSM8K (\%, greedy)} \\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){9-10}\cmidrule(lr){11-14}
+Model & none & DRY & red. & none & DRY & red. & Steps\,\% & DRY & rep.\,1.2 & none & DRY & rep.\,1.2 & 4-gram \\
+\midrule
+Qwen2.5-1.5B & .109 & .075 & 31 & .053 & .021 & 60 & 8 & .007 & .270 & 71.6 & 61.3 & 48.8 & 21.2 \\
+Llama-3.2-3B & .146 & .106 & 28 & .082 & .041 & 51 & 9 & .009 & .133 & 80.1 & 77.0 & 69.6 & 55.9 \\
+Qwen2.5-7B & .152 & .103 & 32 & .092 & .042 & 54 & 7 & .007 & .258 & 90.9 & 87.8 & 89.0 & 45.0 \\
+Qwen2.5-14B & .135 & .084 & 38 & .078 & .031 & 60 & 7 & .008 & .280 & 94.5 & 92.9 & 91.4 & 60.8 \\
+Llama-3.3-70B & .156 & .125 & 19 & .091 & .051 & 44 & 5 & .007 & .144 & 95.3 & 95.0 & 95.3 & 93.1 \\
+GPT-OSS-120B & .099 & .077 & 22 & .046 & .020 & 57 & 3 & .004 & .182 & 94.9 & 94.9 & 94.8 & 94.1 \\
+Qwen2.5-3B & .135 & .093 & 31 & .075 & .032 & 57 & 8 & .008 & .321 & 84.9 & 77.6 & 74.4 & 37.9 \\
+Mistral-7B-v0.3 & .127 & .083 & 35 & .065 & .022 & 67 & 8 & .007 & .177 & 58.2 & 51.6 & 47.6 & 20.5 \\
+Llama-3.1-8B & .144 & .099 & 32 & .079 & .034 & 57 & 9 & .009 & .151 & 86.3 & 82.4 & 76.9 & 69.0 \\
+Mistral-Nemo-12B & .120 & .088 & 26 & .063 & .025 & 60 & 7 & .006 & .204 & 87.3 & 80.2 & 78.6 & 29.5 \\
+OLMo-3-7B & .100 & .074 & 26 & .050 & .025 & 50 & 5 & .004 & .226 & 88.7 & 88.6 & 84.2 & 83.0 \\
+Gemma-4-12B & .184 & .136 & 26 & .111 & .046 & 59 & 5 & .007 & .120 & 87.0 & 85.1 & 86.8 & 30.4 \\
+Qwen2.5-32B & .137 & .084 & 39 & .078 & .027 & 66 & 7 & .008 & .256 & 95.4 & 94.6 & 93.5 & 62.4 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+breadth models: Qwen2.5-1.5B, Llama-3.2-3B, Qwen2.5-7B, Qwen2.5-14B, Llama-3.3-70B, GPT-OSS-120B, Qwen2.5-3B, Mistral-7B-v0.3, Llama-3.1-8B, Mistral-Nemo-12B, OLMo-3-7B, Gemma-4-12B, Qwen2.5-32B
+
+===== tab_breakers =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Sequence-breaker sets} (Qwen2.5-7B, DRY at $\lambda{=}0.8$). ``Hits'' are decoding steps on the necessary-repetition suite at which DRY lowers the probability of a token the unmodified model would emit with probability $\geq 0.5$, split into structural tokens (whitespace, punctuation, markup) and content tokens (words, numbers).}
+\label{tab:breaker-ablation}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Loop suite} & \multicolumn{2}{c}{Hits per 1k steps} & \multicolumn{4}{c}{Greedy accuracy (\%)} \\\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}
+Breaker set & S@4 red. & S@8 red. & Steps\,\% & structural & content & JSON & Table & N.R. & GSM8K \\
+\midrule
+none & 52 & 95 & 9.1 & 119.0 & 300.9 & 26 & 99 & 54.2 & 87.6 \\
+newline & 38 & 65 & 8.2 & 101.6 & 248.9 & -- & -- & -- & -- \\
+4-token & 40 & 68 & 8.1 & 111.4 & 237.8 & 29 & 99 & 54.6 & 87.5 \\
+\textbf{default} & 32 & 54 & 7.0 & 48.1 & 209.8 & 100 & 99 & 65.1 & 87.8 \\
+expanded & 30 & 49 & 6.6 & 33.0 & 191.4 & -- & -- & -- & -- \\
+sentence & 18 & 32 & 4.7 & 43.4 & 209.7 & -- & -- & -- & -- \\
+math & 15 & 25 & 4.2 & 12.2 & 112.3 & 100 & 100 & 83.4 & 90.8 \\
+structure & 15 & 25 & 3.9 & 16.8 & 173.5 & 100 & 100 & 83.9 & 90.4 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_breaker_examples =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{What removing the breakers penalizes.} Largest structural hits on the necessary-repetition suite (Qwen2.5-7B): the token the unmodified model was about to emit, and its probability before and after DRY. \texttt{\textbackslash n} is a newline.}
+\label{tab:breaker-examples}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}llp{6.2cm}lcc@{}}
+\toprule
+Breakers & Task & Context (last tokens) & Penalized token & Penalty & $p$ before $\to$ after \\
+\midrule
+none & json from table & \texttt{": "Farid Montgomery", "city": "Marrakesh} & \texttt{",} & 40.2 & 1.00 $\to$ 0.00 \\
+none & json from table & \texttt{ "age": 57, "department": "Operations"\},\textbackslash n    } & \texttt{ \{"} & 23.0 & 1.00 $\to$ 0.00 \\
+none & json from table & \texttt{ "age": 58, "department": "Operations"\},\textbackslash n    } & \texttt{ \{"} & 23.0 & 1.00 $\to$ 0.00 \\
+none & json from table & \texttt{ "age": 65, "department": "Research"\},\textbackslash n    } & \texttt{ \{"} & 23.0 & 1.00 $\to$ 0.00 \\
+none & json from table & \texttt{ "Mireille Underhill", "city": "Lisbon} & \texttt{",} & 23.0 & 1.00 $\to$ 0.01 \\
+\midrule
+default & table from json & \texttt{ | Sales        |\textbackslash n | Valentina Jankowski | Cartagena} & \texttt{ |} & 13.1 & 1.00 $\to$ 0.03 \\
+default & table from json & \texttt{selm Westerberg | Lisbon | 44  | Finance} & \texttt{     } & 13.1 & 1.00 $\to$ 0.13 \\
+default & table from json & \texttt{ |\textbackslash n | Carmen Papadopoulos | Cartagena | 67} & \texttt{ } & 2.5 & 0.82 $\to$ 0.28 \\
+default & table from json & \texttt{35  | Design        |\textbackslash n | Greta Okonkwo} & \texttt{ |} & 2.5 & 0.69 $\to$ 0.16 \\
+default & table from json & \texttt{ | Engineering |\textbackslash n | Cedric Underhill  | Reykjavik} & \texttt{ |} & 7.5 & 1.00 $\to$ 0.49 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_longwindow =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{The threshold: DRY's allowed length $L$ and long-window hard blocking.} DRY penalizes a match of at least $L$ tokens and no-repeat $n$-gram blocking forbids a match of $n{-}1$, so $L{=}7$ and $L{=}11$ are the soft counterparts of 8- and 12-gram blocking. Scope: prompt and generation (P+G) or generation only (G). S@8$\downarrow$: reduction (\%) of SER@8 on the loop suite ($T{=}1$). Pl.: \% of planted-loop generations (greedy and three sampled seeds pooled) that contain a degenerate loop. GSM, N.R., JSON: greedy accuracy (\%) on GSM8K, the necessary-repetition suite and its table-to-JSON family.}
+\label{tab:longwindow}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}llcccccccccccccccccccc@{}}
+\toprule
+ & & \multicolumn{5}{c}{Qwen2.5-1.5B} & \multicolumn{5}{c}{Llama-3.2-3B} & \multicolumn{5}{c}{Qwen2.5-7B} & \multicolumn{5}{c}{Qwen2.5-14B} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}\cmidrule(lr){13-17}\cmidrule(lr){18-22}
+Method & Scope & S@8$\downarrow$ & Pl. & GSM & N.R. & JSON & S@8$\downarrow$ & Pl. & GSM & N.R. & JSON & S@8$\downarrow$ & Pl. & GSM & N.R. & JSON & S@8$\downarrow$ & Pl. & GSM & N.R. & JSON \\
+\midrule
+No intervention & -- & -- & 26 & 71.6 & 81.7 & 99 & -- & 43 & 80.1 & 92.4 & 100 & -- & 51 & 90.9 & 97.2 & 100 & -- & 43 & 94.5 & 98.9 & 100 \\
+\midrule
+\textbf{DRY} ($L{=}2$) & P+G & 60 & 11 & 61.3 & 53.2 & 99 & 51 & 18 & 77.0 & 66.1 & 100 & 54 & 14 & 87.8 & 65.1 & 100 & 60 & 14 & 92.9 & 65.8 & 100 \\
+DRY, $L{=}4$ & P+G & 34 & 12 & 65.7 & 64.8 & 99 & 32 & 21 & 77.6 & 84.6 & 100 & 36 & 14 & 89.9 & 78.4 & 100 & 40 & 19 & 93.7 & 79.6 & 100 \\
+DRY, $L{=}7$ & P+G & 14 & 16 & 70.7 & 69.5 & 99 & 16 & 21 & 79.6 & 90.9 & 100 & 24 & 20 & 90.4 & 92.2 & 100 & 26 & 17 & 94.7 & 93.9 & 100 \\
+DRY, $L{=}11$ & P+G & 7 & 24 & 71.9 & 79.5 & 99 & 9 & 30 & 80.5 & 89.9 & 100 & 16 & 34 & 90.6 & 94.9 & 100 & 19 & 31 & 94.8 & 95.6 & 100 \\
+\midrule
+DRY ($L{=}2$) & G & 8 & 10 & 63.2 & 67.6 & 99 & 10 & 14 & 78.9 & 72.0 & 100 & 12 & 12 & 89.5 & 73.0 & 100 & 12 & 16 & 93.6 & 74.7 & 100 \\
+DRY, $L{=}4$ & G & 6 & 12 & 67.7 & 71.7 & 99 & 6 & 18 & 79.7 & 88.7 & 100 & 8 & 14 & 89.3 & 85.6 & 100 & 7 & 17 & 94.7 & 89.9 & 100 \\
+DRY, $L{=}7$ & G & 0 & 18 & 70.6 & 79.3 & 99 & 3 & 25 & 80.7 & 92.4 & 100 & 2 & 36 & 90.2 & 96.7 & 100 & 5 & 33 & 95.2 & 98.6 & 100 \\
+\midrule
+No-repeat 4-gram + breakers & G & 24 & 3 & 20.7 & 50.5 & 87 & 25 & 7 & 57.5 & 62.3 & 90 & 24 & 4 & 46.9 & 56.1 & 87 & 26 & 14 & 57.5 & 56.7 & 90 \\
+No-repeat 8-gram & G & 25 & 0 & 58.8 & 53.7 & 0 & 25 & 0 & 75.5 & 60.4 & 17 & 23 & 0 & 84.5 & 62.7 & 46 & 27 & 0 & 93.0 & 67.3 & 62 \\
+No-repeat 8-gram + breakers & G & 6 & 11 & 62.5 & 66.5 & 99 & 10 & 16 & 76.3 & 70.7 & 100 & 11 & 16 & 87.9 & 69.6 & 100 & 14 & 20 & 93.6 & 71.2 & 100 \\
+No-repeat 12-gram & G & 21 & 0 & 67.3 & 63.8 & 24 & 18 & 0 & 79.7 & 84.4 & 37 & 15 & 0 & 89.5 & 79.9 & 22 & 19 & 0 & 94.5 & 80.1 & 27 \\
+No-repeat 12-gram + breakers & G & -1 & 18 & 68.5 & 75.8 & 99 & 5 & 21 & 79.5 & 92.3 & 100 & 5 & 18 & 90.1 & 91.3 & 100 & 8 & 22 & 94.7 & 92.6 & 100 \\
+\midrule
+No-repeat 8-gram + breakers & P+G & 56 & 12 & 56.9 & 51.5 & 99 & 52 & 22 & 71.9 & 65.1 & 100 & 57 & 18 & 84.6 & 59.8 & 100 & 66 & 22 & 91.0 & 62.7 & 100 \\
+No-repeat 12-gram + breakers & P+G & 11 & 16 & 68.1 & 68.5 & 99 & 18 & 23 & 78.2 & 90.7 & 100 & 23 & 24 & 89.5 & 82.9 & 100 & 27 & 24 & 94.0 & 85.0 & 100 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_mmluraw_models =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Few-shot MMLU in the completion format, all models.} Accuracy (\%). ``Seen'': questions whose correct letter is the answer of at least one of the five shots; ``unseen'': the others.}
+\label{tab:mmluraw-models}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lrcccccccc@{}}
+\toprule
+ & & & \multicolumn{3}{c}{4-gram, prompt+gen.} & 4-gram, & & DRY, no & Rep.\ pen. \\\cmidrule(lr){4-6}
+Model & $N$ & None & all & seen & unseen & gen.\ only & DRY & breakers & 1.2 \\
+\midrule
+Qwen2.5-1.5B & 2000 & 61.0 & 31.4 & 16.2 & 83.3 & 61.0 & 61.0 & 58.0 & 51.2 \\
+Llama-3.2-3B & 2000 & 61.5 & 31.5 & 16.1 & 83.9 & 61.4 & 61.5 & 55.1 & 46.5 \\
+Qwen2.5-7B & 2000 & 75.1 & 34.6 & 18.5 & 89.6 & 75.1 & 75.1 & 70.8 & 70.6 \\
+Qwen2.5-14B & 2000 & 79.0 & 35.7 & 19.1 & 92.3 & 79.0 & 79.0 & 74.2 & 73.0 \\
+Llama-3.3-70B & 500 & 84.0 & 44.2 & 26.5 & 96.8 & 84.0 & 84.0 & 79.8 & 79.2 \\
+Qwen2.5-3B & 2000 & 68.0 & 33.2 & 16.9 & 88.8 & 68.0 & 68.0 & 64.2 & 62.7 \\
+Mistral-7B-v0.3 & 2000 & 61.8 & 26.6 & 7.8 & 90.5 & 61.8 & 61.8 & 53.8 & 57.9 \\
+Llama-3.1-8B & 2000 & 69.1 & 34.3 & 19.2 & 85.7 & 69.2 & 69.2 & 62.0 & 55.2 \\
+Qwen2.5-32B & 500 & 83.8 & 41.2 & 22.2 & 97.6 & 83.8 & 83.8 & 78.0 & 80.4 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_mmluraw =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Few-shot MMLU in the completion format} (2{,}000 questions, five shots, no chat template; the model continues ``Answer:''; greedy). Accuracy (\%) on all questions, on those whose correct letter is the answer of at least one shot (Seen, 1{,}546) and on the others (Unseen, 454). With the prompt in scope, a method that penalizes the continuation ``Answer: X'' because it occurred in a shot loses accuracy on Seen and gains it on Unseen.}
+\label{tab:mmluraw}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5-1.5B} & \multicolumn{3}{c}{Llama-3.2-3B} & \multicolumn{3}{c}{Qwen2.5-7B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Method & All & Seen & Unseen & All & Seen & Unseen & All & Seen & Unseen \\
+\midrule
+No intervention & 61.0 & 61.7 & 58.4 & 61.5 & 61.5 & 61.2 & 75.1 & 74.6 & 76.9 \\
+\midrule
+No-repeat 3-gram, prompt+gen. & 21.0 & 0.3 & 91.4 & 22.1 & 1.8 & 91.4 & 22.2 & 1.0 & 94.5 \\
+No-repeat 4-gram, prompt+gen. & 31.4 & 16.2 & 83.3 & 31.5 & 16.1 & 83.9 & 34.6 & 18.5 & 89.6 \\
+No-repeat 8-gram, prompt+gen. & 58.6 & 58.5 & 58.6 & 58.2 & 57.4 & 61.0 & 70.8 & 69.0 & 76.9 \\
+\midrule
+No-repeat 4-gram, gen.\ only & 61.0 & 61.8 & 58.4 & 61.4 & 61.5 & 61.0 & 75.1 & 74.6 & 76.9 \\
+No-repeat 4-gram + breakers, prompt+gen. & 61.0 & 61.8 & 58.4 & 61.4 & 61.5 & 61.0 & 75.1 & 74.6 & 76.9 \\
+\midrule
+\textbf{DRY} & 61.0 & 61.7 & 58.4 & 61.5 & 61.5 & 61.2 & 75.1 & 74.6 & 76.9 \\
+DRY, no breakers & 58.0 & 52.6 & 76.2 & 55.1 & 47.9 & 79.7 & 70.8 & 67.0 & 83.7 \\
+Soft fixed-$n$ ($\lambda{=}4$) + breakers & 61.0 & 61.8 & 58.4 & 61.4 & 61.5 & 61.0 & 75.1 & 74.6 & 76.9 \\
+\midrule
+Repetition penalty 1.10 & 57.8 & 52.0 & 77.5 & 54.1 & 46.3 & 80.8 & 73.9 & 70.5 & 85.2 \\
+Repetition penalty 1.20 & 51.2 & 41.8 & 83.0 & 46.5 & 35.3 & 84.6 & 70.6 & 65.7 & 87.2 \\
+Frequency penalty 0.5 & 60.3 & 58.0 & 68.1 & 57.5 & 53.0 & 72.7 & 74.5 & 72.8 & 80.4 \\
+Presence penalty 0.5 & 61.2 & 60.2 & 64.8 & 60.6 & 58.3 & 68.3 & 75.1 & 73.7 & 80.2 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_latency =====
+\begin{table}[h]
+\centering\small
+\caption{\textbf{Cost of DRY in llama.cpp} (Llama-3.2-3B, float16 GGUF, one H200, whole context as lookback window, mean of 3 runs of 256 tokens). ``Extra'' is the sampler time added on top of the sampler with no penalty; overhead is that extra time relative to the full per-token time without it.}
+\label{tab:latency}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ms per token & 4K & 32K & 64K & 128K \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Natural prose}} \\
+Forward pass & 8.42 & 9.62 & 10.99 & 13.83 \\
+Sampler, no penalty & 0.812 & 0.823 & 0.831 & 0.855 \\
+Repetition penalty, extra & +0.681 & +1.496 & +1.624 & +1.430 \\
+\textbf{DRY}, extra & +0.183 & +0.361 & +0.520 & +0.839 \\
+\emph{DRY overhead per token} & 2.0\% & 3.5\% & 4.4\% & 5.7\% \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Fully repetitive context}} \\
+Forward pass & 8.46 & 9.69 & 10.97 & 13.89 \\
+Sampler, no penalty & 0.821 & 0.832 & 0.836 & 0.854 \\
+Repetition penalty, extra & +0.561 & +0.552 & +0.564 & +0.557 \\
+\textbf{DRY}, extra & +0.172 & +0.301 & +0.474 & +0.805 \\
+\emph{DRY overhead per token} & 1.9\% & 2.9\% & 4.0\% & 5.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+===== tab_latency_L =====
+\begin{table}[h]
+\centering\small
+\caption{DRY's cost does not depend on the allowed length $L$ and grows with the lookback window.}
+\label{tab:latency-L}
+\begin{tabular}{@{}lr@{}}
+\toprule
+DRY setting (32K context) & Extra sampler time (ms/token) \\
+\midrule
+$L{=}2$ (default) & +0.361 \\
+window 32{,}768 (whole context) & +0.361 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+===== tab_judge_family =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Blind judge, overall preference by prompt family} (loop suite, $T{=}0.7$, top-$p{=}0.9$): number of pairs in which the judge preferred the DRY variant / tied / preferred no intervention. The families above the rule ask the model to reproduce or continue text given in the prompt.}
+\label{tab:judge-family}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Prompt family & Llama-3.2-3B: DRY & Llama-3.2-3B: DRY, gen.\ only & Qwen2.5-7B: DRY & Qwen2.5-7B: DRY, gen.\ only \\
+\midrule
+Exact copy / quotation & 1 / 16 / 21 & 0 / 21 / 1 & 0 / 3 / 26 & 0 / 28 / 1 \\
+Creative continuation & 30 / 1 / 33 & 24 / 3 / 16 & 13 / 1 / 44 & 23 / 10 / 25 \\
+Necessary repetition & 3 / 5 / 28 & 2 / 11 / 10 & 3 / 7 / 18 & 5 / 12 / 11 \\
+Structured formatting & 7 / 14 / 16 & 1 / 13 / 7 & 1 / 17 / 12 & 1 / 22 / 7 \\
+Prompt paraphrase variants & 7 / 10 / 17 & 1 / 17 / 0 & 5 / 12 / 11 & 2 / 25 / 1 \\
+\midrule
+Stress dialogue & 14 / 10 / 35 & 4 / 16 / 10 & 9 / 25 / 15 & 14 / 30 / 5 \\
+Long-context chat & 17 / 15 / 35 & 2 / 41 / 5 & 16 / 23 / 18 & 7 / 47 / 3 \\
+Synthetic planted loop & 7 / 13 / 12 & 3 / 16 / 6 & 3 / 18 / 7 & 0 / 24 / 4 \\
+Low-loop control & 1 / 30 / 5 & 3 / 16 / 3 & 1 / 26 / 2 & 1 / 25 / 3 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_judge =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Blind LLM-judge comparison.} Each cell is the share of pairs in which the judge preferred A / tied / preferred B. The judge sees the prompt and the two responses in random order, without method names. $^{*}$: $p<0.01$, two-sided sign test on non-tied pairs. This is an automatic proxy, not a human study.}
+\label{tab:judge}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lllrcccc@{}}
+\toprule
+Model & Outputs & Comparison (A vs.\ B) & $N$ & Repetition & Fluency & Instruction & Overall \\
+\midrule
+Llama-3.2-3B & long form & DRY vs.\ Frequency penalty 0.5 & 179 & 54/26/20$^{*}$ & 93/0/7$^{*}$ & 84/0/16$^{*}$ & 88/0/12$^{*}$ \\
+Llama-3.2-3B & long form & DRY vs.\ No-repeat 4-gram (gen.\ only) & 179 & 35/40/25 & 98/1/1$^{*}$ & 77/1/23$^{*}$ & 85/0/15$^{*}$ \\
+Llama-3.2-3B & long form & DRY vs.\ No intervention & 179 & 65/18/17$^{*}$ & 52/5/43 & 60/2/38$^{*}$ & 61/0/39$^{*}$ \\
+Llama-3.2-3B & long form & DRY vs.\ Repetition penalty 1.20 & 180 & 30/40/30 & 90/0/10$^{*}$ & 84/0/16$^{*}$ & 87/0/13$^{*}$ \\
+Llama-3.2-3B & loop suite & DRY vs.\ Frequency penalty 0.5 & 504 & 13/72/16 & 35/31/33 & 31/19/50$^{*}$ & 38/10/52$^{*}$ \\
+Llama-3.2-3B & loop suite & DRY vs.\ No-repeat 4-gram (gen.\ only) & 504 & 10/79/12 & 37/41/22$^{*}$ & 31/36/34 & 40/26/34 \\
+Llama-3.2-3B & loop suite & DRY vs.\ No intervention & 403 & 11/78/11 & 16/53/31$^{*}$ & 15/38/46$^{*}$ & 22/28/50$^{*}$ \\
+Llama-3.2-3B & loop suite & DRY vs.\ Repetition penalty 1.15 & 504 & 7/74/19$^{*}$ & 32/28/40 & 38/16/46 & 41/5/54$^{*}$ \\
+Llama-3.2-3B & loop suite & DRY, generated-only scope vs.\ No intervention & 252 & 9/87/4 & 9/77/15 & 11/71/18 & 16/61/23 \\
+Qwen2.5-7B & long form & DRY vs.\ Frequency penalty 0.5 & 175 & 49/42/9$^{*}$ & 95/1/4$^{*}$ & 78/0/22$^{*}$ & 83/0/17$^{*}$ \\
+Qwen2.5-7B & long form & DRY vs.\ No-repeat 4-gram (gen.\ only) & 179 & 28/62/9$^{*}$ & 99/1/1$^{*}$ & 79/1/20$^{*}$ & 85/0/15$^{*}$ \\
+Qwen2.5-7B & long form & DRY vs.\ No intervention & 178 & 32/54/13$^{*}$ & 43/24/34 & 58/0/42 & 58/0/42 \\
+Qwen2.5-7B & long form & DRY vs.\ Repetition penalty 1.20 & 177 & 54/33/13$^{*}$ & 96/1/3$^{*}$ & 82/1/18$^{*}$ & 90/0/10$^{*}$ \\
+Qwen2.5-7B & loop suite & DRY vs.\ Soft fixed-$n$ ($n{=}4$, $\lambda{=}4$) + breakers & 336 & 5/88/7 & 12/56/31$^{*}$ & 15/49/37$^{*}$ & 18/40/41$^{*}$ \\
+Qwen2.5-7B & loop suite & DRY vs.\ Frequency penalty 0.5 & 336 & 6/84/10 & 27/36/37 & 23/26/51$^{*}$ & 32/12/57$^{*}$ \\
+Qwen2.5-7B & loop suite & DRY vs.\ No-repeat 4-gram (prompt+gen.) & 336 & 10/85/5 & 62/27/11$^{*}$ & 52/32/15$^{*}$ & 61/21/18$^{*}$ \\
+Qwen2.5-7B & loop suite & DRY vs.\ No-repeat 4-gram (gen.\ only) & 336 & 7/86/7 & 36/41/23$^{*}$ & 22/40/38$^{*}$ & 31/30/39 \\
+Qwen2.5-7B & loop suite & DRY vs.\ No-repeat 8-gram (gen.\ only) & 334 & 6/87/7 & 16/52/31$^{*}$ & 15/45/40$^{*}$ & 21/36/43$^{*}$ \\
+Qwen2.5-7B & loop suite & DRY vs.\ No intervention & 336 & 4/90/6 & 12/55/32$^{*}$ & 10/48/42$^{*}$ & 15/39/46$^{*}$ \\
+Qwen2.5-7B & loop suite & DRY vs.\ Repetition penalty 1.15 & 336 & 4/82/15$^{*}$ & 28/31/42$^{*}$ & 34/22/44 & 39/7/54$^{*}$ \\
+Qwen2.5-7B & loop suite & DRY, generated-only scope vs.\ No intervention & 336 & 3/94/3 & 9/79/12 & 10/77/13 & 16/66/18 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_mtbench =====
+\begin{table}[h]
+\centering\small
+\caption{MT-Bench first-turn questions (80 questions, $T{=}0.7$, top-$p{=}0.9$), graded 1--10 by the judge model with the standard single-answer prompt; mean $\pm$ 95\% interval.}
+\label{tab:mtbench}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Method & Llama-3.2-3B & Qwen2.5-7B \\
+\midrule
+No intervention & 6.99 $\pm$ 0.46 & 7.75 $\pm$ 0.43 \\
+DRY & 6.84 $\pm$ 0.45 & 7.45 $\pm$ 0.43 \\
+Repetition penalty 1.15 & 6.58 $\pm$ 0.46 & 7.81 $\pm$ 0.41 \\
+Presence penalty 0.5 & 7.20 $\pm$ 0.46 & 7.70 $\pm$ 0.41 \\
+Frequency penalty 0.5 & 6.53 $\pm$ 0.47 & 7.53 $\pm$ 0.41 \\
+No-repeat 4-gram (gen.\ only) & 6.05 $\pm$ 0.49 & 6.44 $\pm$ 0.45 \\
+No-repeat 4-gram (prompt+gen.) & 5.75 $\pm$ 0.48 & 6.39 $\pm$ 0.46 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+===== tab_mauve =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{MAUVE against human continuations} (1{,}000 WikiText-103 passages; the model continues the first 30 words, the reference is the human continuation; GPT-2 large features; mean $\pm$ standard deviation over 3 clustering seeds). Higher is closer to human text.}
+\label{tab:mauve}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Llama-3.2-3B, $T{=}1$ & Llama-3.2-3B, $T{=}0.7$, top-$p{=}0.9$ & Qwen2.5-7B, $T{=}1$ & Qwen2.5-7B, $T{=}0.7$, top-$p{=}0.9$ \\
+\midrule
+No intervention & 0.249 $\pm$ 0.006 & 0.237 $\pm$ 0.031 & 0.182 $\pm$ 0.006 & 0.230 $\pm$ 0.028 \\
+Top-$p$ 0.9 & 0.287 $\pm$ 0.032 & -- & 0.235 $\pm$ 0.010 & -- \\
+Min-$p$ 0.1 & 0.259 $\pm$ 0.020 & -- & 0.200 $\pm$ 0.028 & -- \\
+DRY & 0.221 $\pm$ 0.038 & 0.229 $\pm$ 0.010 & 0.221 $\pm$ 0.025 & 0.211 $\pm$ 0.039 \\
+DRY, $\lambda{=}1.6$ & 0.220 $\pm$ 0.011 & 0.275 $\pm$ 0.025 & 0.208 $\pm$ 0.009 & 0.214 $\pm$ 0.022 \\
+DRY, no breakers & 0.240 $\pm$ 0.015 & 0.232 $\pm$ 0.023 & 0.213 $\pm$ 0.017 & 0.220 $\pm$ 0.010 \\
+Repetition penalty 1.10 & 0.037 $\pm$ 0.002 & 0.219 $\pm$ 0.009 & 0.157 $\pm$ 0.009 & 0.183 $\pm$ 0.016 \\
+Repetition penalty 1.20 & 0.010 $\pm$ 0.001 & 0.206 $\pm$ 0.009 & 0.095 $\pm$ 0.015 & 0.129 $\pm$ 0.007 \\
+Presence penalty 0.5 & 0.164 $\pm$ 0.014 & 0.203 $\pm$ 0.029 & 0.180 $\pm$ 0.020 & 0.205 $\pm$ 0.031 \\
+Frequency penalty 0.5 & 0.032 $\pm$ 0.002 & 0.194 $\pm$ 0.049 & 0.159 $\pm$ 0.040 & 0.123 $\pm$ 0.013 \\
+No-repeat 4-gram (prompt+gen.) & 0.194 $\pm$ 0.012 & 0.303 $\pm$ 0.022 & 0.199 $\pm$ 0.026 & 0.229 $\pm$ 0.008 \\
+No-repeat 4-gram (gen.\ only) & 0.228 $\pm$ 0.018 & 0.277 $\pm$ 0.017 & 0.233 $\pm$ 0.024 & 0.202 $\pm$ 0.021 \\
+Placebo (yoked) & 0.224 $\pm$ 0.022 & 0.229 $\pm$ 0.008 & 0.204 $\pm$ 0.036 & 0.221 $\pm$ 0.005 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_capB =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{Capability under sampling ($T{=}0.7$, top-$p{=}0.9$): GSM8K accuracy and mean necessary-repetition score (N.R.), in \%.}
+\label{tab:capB}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Qwen2.5-1.5B} & \multicolumn{2}{c}{Llama-3.2-3B} & \multicolumn{2}{c}{Qwen2.5-7B} & \multicolumn{2}{c}{Qwen2.5-14B} & \multicolumn{2}{c}{Llama-3.3-70B} & \multicolumn{2}{c}{GPT-OSS-120B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
+Method & GSM8K & N.R. & GSM8K & N.R. & GSM8K & N.R. & GSM8K & N.R. & GSM8K & N.R. & GSM8K & N.R. \\
+\midrule
+No intervention & 69.7 & 81.4 & 78.9 & 91.0 & 91.1 & 98.1 & 95.0 & 98.8 & 95.5 & 100.0 & 94.9 & 94.3 \\
+DRY & 59.5 & 53.4 & 73.5 & 61.9 & 87.7 & 63.8 & 92.9 & 63.7 & 95.3 & 85.0 & 95.1 & 78.0 \\
+DRY, $\lambda{=}1.6$ & 50.1 & 44.5 & 71.0 & 56.3 & 85.3 & 54.3 & -- & -- & -- & -- & -- & -- \\
+DRY, generated-only scope & 62.1 & 66.1 & 77.4 & 72.6 & 89.2 & 71.4 & 93.4 & 73.2 & 95.8 & 91.9 & 94.9 & 83.1 \\
+Repetition penalty 1.10 & 65.2 & 69.4 & 77.3 & 86.8 & 90.7 & 97.6 & 93.6 & 97.8 & 95.4 & 100.0 & 94.8 & 91.6 \\
+Repetition penalty 1.15 & 57.6 & 57.6 & 70.7 & 83.7 & 90.3 & 96.7 & -- & -- & -- & -- & -- & -- \\
+Repetition penalty 1.20 & 36.6 & 36.9 & 62.1 & 81.5 & 88.5 & 95.3 & 91.2 & 94.2 & 95.2 & 100.0 & 94.9 & 91.4 \\
+Presence penalty 0.5 & 69.1 & 81.5 & 78.9 & 89.0 & 91.7 & 98.1 & -- & -- & -- & -- & -- & -- \\
+Frequency penalty 0.5 & 51.7 & 21.0 & 62.9 & 57.5 & 85.3 & 71.4 & 88.5 & 73.6 & 95.1 & 91.7 & 94.7 & 71.9 \\
+No-repeat 4-gram (prompt+gen.) & 13.1 & 20.5 & 44.2 & 28.1 & 37.8 & 23.6 & 53.5 & 25.7 & 92.0 & 35.0 & 92.7 & 46.0 \\
+No-repeat 4-gram (gen.\ only) & 19.7 & 36.3 & 56.3 & 44.5 & 47.1 & 43.9 & 61.3 & 45.5 & 92.5 & 58.2 & 93.7 & 56.2 \\
+No-repeat 8-gram (gen.\ only) & 58.2 & 54.0 & 73.9 & 61.3 & 86.7 & 62.2 & 92.9 & 67.0 & 95.1 & 70.4 & 94.8 & 63.1 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_factorial_q7b =====
+\begin{table}[t]
+\centering\scriptsize
+\caption{\textbf{The three design choices, crossed} (Qwen2.5-7B; common threshold: a repeated 4-gram, $L{=}3$; last row: DRY at its shipped default). $B$: breakers. Scope: prompt and generation (P+G) or generation only (G). S@4/S@8$\downarrow$: reduction (\%) of SER@4/SER@8 on the loop suite. Planted: \% of planted-loop prompts still ending in a degenerate loop under greedy decoding (no intervention: 52\%). TV: distortion per step. MMLU: zero-shot chain of thought. N.R.: necessary-repetition suite, of which JSON and Copy are two families.}
+\label{tab:factorial-q7b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lllccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Design} & \multicolumn{4}{c}{Loops} & \multicolumn{5}{c}{Greedy task accuracy (\%)} \\\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(lr){8-12}
+Penalty shape $\phi$ & $B$ & Scope & S@4$\downarrow$ & S@8$\downarrow$ & Planted & TV & GSM8K & MMLU & N.R. & JSON & Copy \\
+\midrule
+No intervention & -- & -- & -- & -- & 52 & -- & 90.9 & 73.6 & 97.2 & 100 & 99 \\
+\midrule
+Hard ($\infty$) & no & P+G & 100 & 100 & 0 & .021 & 37.8 & 70.0 & 24.4 & 0 & 35 \\
+ & no & G & 26 & 24 & 0 & .010 & 45.0 & 73.1 & 44.3 & 0 & 97 \\
+ & yes & P+G & 78 & 92 & 15 & .016 & 39.0 & 70.4 & 29.8 & 34 & 35 \\
+ & yes & G & 20 & 23 & 8 & .007 & 46.9 & 71.8 & 56.1 & 87 & 97 \\
+\midrule
+Constant ($\lambda{=}4$) & no & P+G & 23 & 34 & 38 & .007 & 90.2 & 73.1 & 97.4 & 100 & 99 \\
+ & no & G & 3 & 3 & 40 & .003 & 90.4 & 74.0 & 97.4 & 100 & 99 \\
+ & yes & P+G & 13 & 16 & 45 & .005 & 91.1 & 74.0 & 96.3 & 100 & 99 \\
+ & yes & G & 1 & 2 & 50 & .002 & 91.1 & 73.7 & 97.1 & 100 & 99 \\
+\midrule
+Exponential ($\lambda{=}1.4$) & no & P+G & 52 & 96 & 0 & .008 & 86.5 & 73.1 & 54.3 & 25 & 60 \\
+ & no & G & 11 & 22 & 0 & .003 & 87.9 & 73.1 & 61.7 & 25 & 99 \\
+ & yes & P+G & 32 & 54 & 18 & .006 & 88.0 & 73.7 & 65.0 & 100 & 62 \\
+ & yes & G & 6 & 11 & 12 & .002 & 89.5 & 72.6 & 72.6 & 100 & 99 \\
+\midrule
+\textbf{DRY default} ($L{=}2$, $\lambda{=}0.8$) & yes & P+G & 32 & 54 & 15 & .007 & 87.8 & 73.5 & 65.1 & 100 & 61 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_factorial_l3b =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{The three design choices, crossed} (Llama-3.2-3B; common threshold: a repeated 4-gram, $L{=}3$; last row: DRY at its shipped default). $B$: breakers. Scope: prompt and generation (P+G) or generation only (G). S@4/S@8$\downarrow$: reduction (\%) of SER@4/SER@8 on the loop suite. Planted: \% of planted-loop prompts still ending in a degenerate loop under greedy decoding (no intervention: 50\%). TV: distortion per step. MMLU: zero-shot chain of thought. N.R.: necessary-repetition suite, of which JSON and Copy are two families.}
+\label{tab:factorial-l3b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lllccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Design} & \multicolumn{4}{c}{Loops} & \multicolumn{5}{c}{Greedy task accuracy (\%)} \\\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(lr){8-12}
+Penalty shape $\phi$ & $B$ & Scope & S@4$\downarrow$ & S@8$\downarrow$ & Planted & TV & GSM8K & MMLU & N.R. & JSON & Copy \\
+\midrule
+No intervention & -- & -- & -- & -- & 50 & -- & 80.1 & 59.8 & 92.4 & 100 & 100 \\
+\midrule
+Hard ($\infty$) & no & P+G & 100 & 100 & 0 & .021 & 47.2 & 60.0 & 30.1 & 0 & 59 \\
+ & no & G & 27 & 27 & 0 & .010 & 55.9 & 60.7 & 46.4 & 0 & 99 \\
+ & yes & P+G & 75 & 89 & 12 & .016 & 46.9 & 58.2 & 37.2 & 28 & 60 \\
+ & yes & G & 20 & 25 & 10 & .007 & 57.5 & 60.7 & 62.3 & 90 & 99 \\
+\midrule
+Constant ($\lambda{=}4$) & no & P+G & 26 & 34 & 32 & .009 & 77.8 & 61.6 & 92.0 & 98 & 99 \\
+ & no & G & 6 & 5 & 30 & .004 & 78.4 & 61.6 & 91.3 & 98 & 100 \\
+ & yes & P+G & 17 & 23 & 38 & .006 & 77.9 & 61.0 & 92.3 & 100 & 100 \\
+ & yes & G & 4 & 5 & 32 & .003 & 79.0 & 61.4 & 91.6 & 100 & 100 \\
+\midrule
+Exponential ($\lambda{=}1.4$) & no & P+G & 52 & 98 & 0 & .010 & 75.2 & 61.1 & 51.8 & 6 & 70 \\
+ & no & G & 14 & 24 & 0 & .004 & 77.0 & 60.7 & 58.7 & 6 & 100 \\
+ & yes & P+G & 28 & 53 & 28 & .007 & 76.5 & 62.1 & 66.3 & 100 & 71 \\
+ & yes & G & 6 & 11 & 20 & .002 & 78.3 & 60.7 & 72.0 & 100 & 100 \\
+\midrule
+\textbf{DRY default} ($L{=}2$, $\lambda{=}0.8$) & yes & P+G & 28 & 52 & 22 & .009 & 77.0 & 61.9 & 66.1 & 100 & 69 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_factorial_q15b =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{The three design choices, crossed} (Qwen2.5-1.5B; common threshold: a repeated 4-gram, $L{=}3$; last row: DRY at its shipped default). $B$: breakers. Scope: prompt and generation (P+G) or generation only (G). S@4/S@8$\downarrow$: reduction (\%) of SER@4/SER@8 on the loop suite. Planted: \% of planted-loop prompts still ending in a degenerate loop under greedy decoding (no intervention: 22\%). TV: distortion per step. MMLU: zero-shot chain of thought. N.R.: necessary-repetition suite, of which JSON and Copy are two families.}
+\label{tab:factorial-q15b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lllccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Design} & \multicolumn{4}{c}{Loops} & \multicolumn{5}{c}{Greedy task accuracy (\%)} \\\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(lr){8-12}
+Penalty shape $\phi$ & $B$ & Scope & S@4$\downarrow$ & S@8$\downarrow$ & Planted & TV & GSM8K & MMLU & N.R. & JSON & Copy \\
+\midrule
+No intervention & -- & -- & -- & -- & 22 & -- & 71.6 & 53.9 & 81.7 & 99 & 98 \\
+\midrule
+Hard ($\infty$) & no & P+G & 100 & 100 & 0 & .015 & 12.7 & 51.2 & 21.2 & 0 & 47 \\
+ & no & G & 26 & 25 & 0 & .009 & 21.2 & 51.3 & 36.9 & 0 & 95 \\
+ & yes & P+G & 80 & 92 & 2 & .012 & 14.0 & 51.8 & 25.7 & 29 & 48 \\
+ & yes & G & 18 & 22 & 5 & .006 & 20.7 & 51.6 & 50.5 & 87 & 95 \\
+\midrule
+Constant ($\lambda{=}4$) & no & P+G & 39 & 57 & 5 & .009 & 68.4 & 53.7 & 70.2 & 99 & 61 \\
+ & no & G & 9 & 10 & 10 & .004 & 67.6 & 54.3 & 79.6 & 99 & 98 \\
+ & yes & P+G & 25 & 36 & 18 & .006 & 69.7 & 54.4 & 71.6 & 99 & 61 \\
+ & yes & G & 3 & 0 & 15 & .003 & 68.5 & 54.4 & 81.4 & 99 & 98 \\
+\midrule
+Exponential ($\lambda{=}1.4$) & no & P+G & 52 & 99 & 0 & .007 & 57.5 & 52.8 & 43.2 & 16 & 62 \\
+ & no & G & 13 & 23 & 0 & .004 & 59.8 & 53.1 & 55.8 & 16 & 97 \\
+ & yes & P+G & 30 & 60 & 18 & .005 & 60.7 & 54.5 & 53.4 & 99 & 62 \\
+ & yes & G & 4 & 5 & 10 & .002 & 64.7 & 54.4 & 67.4 & 99 & 97 \\
+\midrule
+\textbf{DRY default} ($L{=}2$, $\lambda{=}0.8$) & yes & P+G & 32 & 62 & 18 & .007 & 61.3 & 53.9 & 53.2 & 99 & 61 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_factorial_q14b =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{The three design choices, crossed} (Qwen2.5-14B; common threshold: a repeated 4-gram, $L{=}3$; last row: DRY at its shipped default). $B$: breakers. Scope: prompt and generation (P+G) or generation only (G). S@4/S@8$\downarrow$: reduction (\%) of SER@4/SER@8 on the loop suite. Planted: \% of planted-loop prompts still ending in a degenerate loop under greedy decoding (no intervention: 48\%). TV: distortion per step. MMLU: zero-shot chain of thought. N.R.: necessary-repetition suite, of which JSON and Copy are two families.}
+\label{tab:factorial-q14b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lllccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Design} & \multicolumn{4}{c}{Loops} & \multicolumn{5}{c}{Greedy task accuracy (\%)} \\\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(lr){8-12}
+Penalty shape $\phi$ & $B$ & Scope & S@4$\downarrow$ & S@8$\downarrow$ & Planted & TV & GSM8K & MMLU & N.R. & JSON & Copy \\
+\midrule
+No intervention & -- & -- & -- & -- & 48 & -- & 94.5 & -- & 98.9 & 100 & 99 \\
+\midrule
+Hard ($\infty$) & no & P+G & 100 & 100 & 0 & .023 & 50.7 & 76.9 & 26.0 & 6 & 32 \\
+ & no & G & 30 & 28 & 0 & .012 & 60.8 & 76.6 & 46.0 & 11 & 90 \\
+ & yes & P+G & 83 & 94 & 10 & .018 & 50.3 & 77.8 & 28.2 & 15 & 33 \\
+ & yes & G & 22 & 26 & 15 & .009 & 57.5 & 77.5 & 56.7 & 90 & 90 \\
+\midrule
+Constant ($\lambda{=}4$) & no & P+G & 21 & 24 & 40 & .007 & 94.3 & 79.9 & 98.4 & 100 & 98 \\
+ & no & G & 7 & 8 & 35 & .003 & 94.5 & 78.7 & 98.5 & 100 & 99 \\
+ & yes & P+G & 12 & 14 & 40 & .005 & 94.5 & 79.6 & 98.5 & 100 & 99 \\
+ & yes & G & 5 & 6 & 40 & .002 & 94.6 & 78.9 & 98.8 & 100 & 99 \\
+\midrule
+Exponential ($\lambda{=}1.4$) & no & P+G & 54 & 94 & 0 & .009 & 92.7 & 78.3 & 60.1 & 72 & 40 \\
+ & no & G & 13 & 25 & 0 & .003 & 93.7 & 79.3 & 69.3 & 72 & 99 \\
+ & yes & P+G & 38 & 61 & 15 & .006 & 92.9 & 79.0 & 65.5 & 100 & 42 \\
+ & yes & G & 7 & 12 & 15 & .002 & 93.9 & 79.0 & 74.5 & 100 & 99 \\
+\midrule
+\textbf{DRY default} ($L{=}2$, $\lambda{=}0.8$) & yes & P+G & 38 & 60 & 15 & .008 & 92.9 & -- & 65.8 & 100 & 43 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_factorial_l70b =====
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{The three design choices, crossed} (Llama-3.3-70B; common threshold: a repeated 4-gram, $L{=}3$; last row: DRY at its shipped default). $B$: breakers. Scope: prompt and generation (P+G) or generation only (G). S@4/S@8$\downarrow$: reduction (\%) of SER@4/SER@8 on the loop suite. Planted: \% of planted-loop prompts still ending in a degenerate loop under greedy decoding (no intervention: 32\%). TV: distortion per step. MMLU: zero-shot chain of thought. N.R.: necessary-repetition suite, of which JSON and Copy are two families.}
+\label{tab:factorial-l70b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lllccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Design} & \multicolumn{4}{c}{Loops} & \multicolumn{5}{c}{Greedy task accuracy (\%)} \\\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(lr){8-12}
+Penalty shape $\phi$ & $B$ & Scope & S@4$\downarrow$ & S@8$\downarrow$ & Planted & TV & GSM8K & MMLU & N.R. & JSON & Copy \\
+\midrule
+No intervention & -- & -- & -- & -- & 32 & -- & 95.3 & 80.4 & 100.0 & 100 & 100 \\
+\midrule
+Hard ($\infty$) & no & P+G & 100 & 100 & 0 & .030 & 90.8 & 79.4 & 34.5 & 0 & 40 \\
+ & no & G & 29 & 30 & 0 & .017 & 93.1 & 79.2 & 61.3 & 0 & 99 \\
+ & yes & P+G & 80 & 94 & 8 & .025 & 91.5 & 79.4 & 38.2 & 24 & 44 \\
+ & yes & G & 23 & 29 & 2 & .012 & 92.3 & 79.2 & 73.5 & 90 & 99 \\
+\midrule
+Constant ($\lambda{=}4$) & no & P+G & 6 & 6 & 30 & .004 & 94.8 & 79.8 & 100.0 & 100 & 100 \\
+ & no & G & 3 & 2 & 30 & .003 & 95.0 & 80.2 & 100.0 & 100 & 100 \\
+ & yes & P+G & 4 & 4 & 35 & .003 & 95.2 & 81.2 & 100.0 & 100 & 100 \\
+ & yes & G & 1 & 1 & 30 & .002 & 94.9 & 80.4 & 100.0 & 100 & 100 \\
+\midrule
+Exponential ($\lambda{=}1.4$) & no & P+G & 36 & 85 & 0 & .009 & 95.0 & 80.2 & 61.1 & 0 & 75 \\
+ & no & G & 11 & 25 & 0 & .004 & 95.4 & 79.8 & 80.0 & 0 & 100 \\
+ & yes & P+G & 19 & 44 & 28 & .006 & 95.1 & 80.4 & 83.5 & 100 & 75 \\
+ & yes & G & 5 & 11 & 22 & .003 & 95.3 & 80.0 & 91.0 & 100 & 100 \\
+\midrule
+\textbf{DRY default} ($L{=}2$, $\lambda{=}0.8$) & yes & P+G & 19 & 44 & 22 & .007 & 95.0 & 78.4 & 84.3 & 100 & 72 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+===== tab_shape_sweep =====
+\begin{table}[h]
+\centering\small
+\caption{Strength sweeps of the three soft penalty shapes at a common threshold ($L{=}3$, default breakers) on Qwen2.5-7B; the other models are shown in Figure~\ref{fig:shape-sweep}.}
+\label{tab:shape-sweep}
+\begin{tabular}{@{}lrccc@{}}
+\toprule
+Shape & $\lambda$ & Planted loops eliminated (\%) & GSM8K (\%) & Nec.\,rep.\ (\%) \\
+\midrule
+Constant & 1 & 10 & 91.7 & 97.2 \\
+Constant & 2 & 11 & 91.1 & 96.9 \\
+Constant & 4 & 20 & 91.1 & 96.3 \\
+Constant & 8 & 38 & 89.1 & 90.3 \\
+Constant & 16 & 89 & 61.6 & 39.6 \\
+\midrule
+Linear & 0.5 & 21 & 91.3 & 95.4 \\
+Linear & 1 & 49 & 90.8 & 92.4 \\
+Linear & 2 & 70 & 89.6 & 81.2 \\
+Linear & 4 & 91 & 84.8 & 57.0 \\
+\midrule
+Exponential & 0.35 & 63 & 89.9 & 81.1 \\
+Exponential & 0.7 & 66 & 88.6 & 76.8 \\
+Exponential & 1.4 & 68 & 88.0 & 65.0 \\
+Exponential & 2.8 & 79 & 85.0 & 55.8 \\
+Exponential & 5.6 & 90 & 78.5 & 51.6 \\
+\bottomrule
+\end{tabular}
+\end{table}

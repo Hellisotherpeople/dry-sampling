@@ -1,0 +1,31 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{The three design choices, crossed} (Llama-3.3-70B; common threshold: a repeated 4-gram, $L{=}3$; last row: DRY at its shipped default). $B$: breakers. Scope: prompt and generation (P+G) or generation only (G). S@4/S@8$\downarrow$: reduction (\%) of SER@4/SER@8 on the loop suite. Planted: \% of planted-loop prompts still ending in a degenerate loop under greedy decoding (no intervention: 32\%). TV: distortion per step. MMLU: zero-shot chain of thought. N.R.: necessary-repetition suite, of which JSON and Copy are two families.}
+\label{tab:factorial-l70b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lllccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Design} & \multicolumn{4}{c}{Loops} & \multicolumn{5}{c}{Greedy task accuracy (\%)} \\\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(lr){8-12}
+Penalty shape $\phi$ & $B$ & Scope & S@4$\downarrow$ & S@8$\downarrow$ & Planted & TV & GSM8K & MMLU & N.R. & JSON & Copy \\
+\midrule
+No intervention & -- & -- & -- & -- & 32 & -- & 95.3 & 80.4 & 100.0 & 100 & 100 \\
+\midrule
+Hard ($\infty$) & no & P+G & 100 & 100 & 0 & .030 & 90.8 & 79.4 & 34.5 & 0 & 40 \\
+ & no & G & 29 & 30 & 0 & .017 & 93.1 & 79.2 & 61.3 & 0 & 99 \\
+ & yes & P+G & 80 & 94 & 8 & .025 & 91.5 & 79.4 & 38.2 & 24 & 44 \\
+ & yes & G & 23 & 29 & 2 & .012 & 92.3 & 79.2 & 73.5 & 90 & 99 \\
+\midrule
+Constant ($\lambda{=}4$) & no & P+G & 6 & 6 & 30 & .004 & 94.8 & 79.8 & 100.0 & 100 & 100 \\
+ & no & G & 3 & 2 & 30 & .003 & 95.0 & 80.2 & 100.0 & 100 & 100 \\
+ & yes & P+G & 4 & 4 & 35 & .003 & 95.2 & 81.2 & 100.0 & 100 & 100 \\
+ & yes & G & 1 & 1 & 30 & .002 & 94.9 & 80.4 & 100.0 & 100 & 100 \\
+\midrule
+Exponential ($\lambda{=}1.4$) & no & P+G & 36 & 85 & 0 & .009 & 95.0 & 80.2 & 61.1 & 0 & 75 \\
+ & no & G & 11 & 25 & 0 & .004 & 95.4 & 79.8 & 80.0 & 0 & 100 \\
+ & yes & P+G & 19 & 44 & 28 & .006 & 95.1 & 80.4 & 83.5 & 100 & 75 \\
+ & yes & G & 5 & 11 & 22 & .003 & 95.3 & 80.0 & 91.0 & 100 & 100 \\
+\midrule
+\textbf{DRY default} ($L{=}2$, $\lambda{=}0.8$) & yes & P+G & 19 & 44 & 22 & .007 & 95.0 & 78.4 & 84.3 & 100 & 72 \\
+\bottomrule
+\end{tabular}}
+\end{table}

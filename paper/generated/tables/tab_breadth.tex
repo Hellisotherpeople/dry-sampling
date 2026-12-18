@@ -1,0 +1,26 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Across model families.} DRY at its default setting on every model evaluated (loop suite, regime~A, test split, 3 seeds). Steps: \% of decoding steps DRY changes. GSM8K columns compare no intervention, DRY, repetition penalty 1.2 and generation-only 4-gram blocking.}
+\label{tab:breadth}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{SER@4} & \multicolumn{3}{c}{SER@8} & & \multicolumn{2}{c}{TV per step} & \multicolumn{4}{c}{GSM8K (\%, greedy)} \\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){9-10}\cmidrule(lr){11-14}
+Model & none & DRY & red. & none & DRY & red. & Steps\,\% & DRY & rep.\,1.2 & none & DRY & rep.\,1.2 & 4-gram \\
+\midrule
+Qwen2.5-1.5B & .109 & .075 & 31 & .053 & .021 & 60 & 8 & .007 & .270 & 71.6 & 61.3 & 48.8 & 21.2 \\
+Llama-3.2-3B & .146 & .106 & 28 & .082 & .041 & 51 & 9 & .009 & .133 & 80.1 & 77.0 & 69.6 & 55.9 \\
+Qwen2.5-7B & .152 & .103 & 32 & .092 & .042 & 54 & 7 & .007 & .258 & 90.9 & 87.8 & 89.0 & 45.0 \\
+Qwen2.5-14B & .135 & .084 & 38 & .078 & .031 & 60 & 7 & .008 & .280 & 94.5 & 92.9 & 91.4 & 60.8 \\
+Llama-3.3-70B & .156 & .125 & 19 & .091 & .051 & 44 & 5 & .007 & .144 & 95.3 & 95.0 & 95.3 & 93.1 \\
+GPT-OSS-120B & .099 & .077 & 22 & .046 & .020 & 57 & 3 & .004 & .182 & 94.9 & 94.9 & 94.8 & 94.1 \\
+Qwen2.5-3B & .135 & .093 & 31 & .075 & .032 & 57 & 8 & .008 & .321 & 84.9 & 77.6 & 74.4 & 37.9 \\
+Mistral-7B-v0.3 & .127 & .083 & 35 & .065 & .022 & 67 & 8 & .007 & .177 & 58.2 & 51.6 & 47.6 & 20.5 \\
+Llama-3.1-8B & .144 & .099 & 32 & .079 & .034 & 57 & 9 & .009 & .151 & 86.3 & 82.4 & 76.9 & 69.0 \\
+Mistral-Nemo-12B & .120 & .088 & 26 & .063 & .025 & 60 & 7 & .006 & .204 & 87.3 & 80.2 & 78.6 & 29.5 \\
+OLMo-3-7B & .100 & .074 & 26 & .050 & .025 & 50 & 5 & .004 & .226 & 88.7 & 88.6 & 84.2 & 83.0 \\
+Gemma-4-12B & .184 & .136 & 26 & .111 & .046 & 59 & 5 & .007 & .120 & 87.0 & 85.1 & 86.8 & 30.4 \\
+Qwen2.5-32B & .137 & .084 & 39 & .078 & .027 & 66 & 7 & .008 & .256 & 95.4 & 94.6 & 93.5 & 62.4 \\
+\bottomrule
+\end{tabular}}
+\end{table}

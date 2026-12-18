@@ -1,0 +1,32 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Long-form generation} ($T{=}0.7$, top-$p{=}0.9$; 12 writing tasks, generations per cell: Qwen2.5-1.5B 180, Llama-3.2-3B 180, Qwen2.5-7B 180, Qwen2.5-14B 36, Llama-3.3-70B 36, up to 2{,}048 new tokens). S@8: self-repetition rate SER@8 within the generation; Loop: \% of generations with a degenerate loop; NLL: per-token negative log-likelihood under the unmodified model.}
+\label{tab:longform-B}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5-1.5B} & \multicolumn{3}{c}{Llama-3.2-3B} & \multicolumn{3}{c}{Qwen2.5-7B} & \multicolumn{3}{c}{Qwen2.5-14B} & \multicolumn{3}{c}{Llama-3.3-70B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){14-16}
+Method & S@8 & Loop & NLL & S@8 & Loop & NLL & S@8 & Loop & NLL & S@8 & Loop & NLL & S@8 & Loop & NLL \\
+\midrule
+No intervention & .175 & 8 & 0.40 & .101 & 0 & 0.23 & .061 & 2 & 0.37 & .042 & 3 & 0.39 & .048 & 0 & 0.09 \\
+Placebo (yoked) & .178 & 8 & 0.41 & .095 & 1 & 0.25 & .065 & 2 & 0.37 & .044 & 3 & 0.42 & .056 & 0 & 0.09 \\
+DRY & .028 & 1 & 0.55 & .012 & 0 & 0.33 & .023 & 0 & 0.42 & .013 & 0 & 0.44 & .012 & 0 & 0.16 \\
+DRY, $\lambda{=}1.6$ & .018 & 0 & 0.60 & .007 & 0 & 0.37 & .015 & 0 & 0.45 & .012 & 0 & 0.46 & .006 & 0 & 0.18 \\
+DRY, generated-only scope & .031 & 1 & 0.55 & .011 & 0 & 0.33 & .019 & 0 & 0.42 & .012 & 0 & 0.44 & .011 & 0 & 0.16 \\
+Soft fixed-$n$ ($n{=}4$, $\lambda{=}4$) + breakers & .027 & 1 & 0.58 & .023 & 0 & 0.32 & .017 & 0 & 0.43 & .016 & 0 & 0.45 & .029 & 0 & 0.11 \\
+Repetition penalty 1.10 & .009 & 1 & 1.07 & .022 & 0 & 0.46 & .018 & 0 & 0.67 & .006 & 0 & 0.82 & .028 & 0 & 0.18 \\
+Repetition penalty 1.15 & .030 & 11 & 1.67 & .010 & 0 & 0.81 & .013 & 3 & 0.98 & -- & -- & -- & -- & -- & -- \\
+Repetition penalty 1.20 & .036 & 10 & 2.28 & .003 & 0 & 2.48 & .023 & 8 & 1.39 & .003 & 3 & 1.48 & .014 & 0 & 0.80 \\
+Frequency penalty 0.25 & .070 & 26 & 0.91 & .032 & 6 & 0.57 & .023 & 7 & 0.69 & -- & -- & -- & -- & -- & -- \\
+Frequency penalty 0.5 & .071 & 51 & 1.32 & .016 & 6 & 1.30 & .043 & 19 & 0.98 & .088 & 31 & 0.93 & .038 & 6 & 0.57 \\
+Presence penalty 1.0 & .045 & 2 & 0.64 & .046 & 0 & 0.30 & .021 & 0 & 0.46 & -- & -- & -- & -- & -- & -- \\
+No-repeat 4-gram (gen.\ only) & .000 & 0 & 0.86 & .000 & 0 & 0.65 & .000 & 0 & 0.68 & .000 & 0 & 0.69 & .000 & 0 & 0.46 \\
+No-repeat 8-gram (gen.\ only) & .000 & 0 & 0.59 & .000 & 0 & 0.38 & .000 & 0 & 0.46 & .000 & 0 & 0.46 & .000 & 0 & 0.22 \\
+DRY, $L{=}4$ & .046 & 1 & 0.51 & .025 & 0 & 0.30 & .029 & 0 & 0.40 & -- & -- & -- & -- & -- & -- \\
+DRY, $L{=}4$, generated-only scope & .057 & 1 & 0.49 & .026 & 0 & 0.30 & .028 & 0 & 0.40 & -- & -- & -- & -- & -- & -- \\
+DRY, $L{=}7$ & .098 & 1 & 0.46 & .052 & 0 & 0.29 & .040 & 1 & 0.39 & -- & -- & -- & -- & -- & -- \\
+Linear growth ($L{=}3$, $\lambda{=}1$) & .043 & 1 & 0.52 & .026 & 0 & 0.29 & .026 & 1 & 0.41 & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}

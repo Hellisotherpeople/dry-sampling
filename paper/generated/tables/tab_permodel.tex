@@ -1,0 +1,26 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{Per-model loop-suite results (regime~A, test split, 3 seeds). S@4, S@8: suffix-extension rates; D-4: distinct-4.}
+\label{tab:per-model}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen2.5-1.5B} & \multicolumn{3}{c}{Llama-3.2-3B} & \multicolumn{3}{c}{Qwen2.5-7B} & \multicolumn{3}{c}{Qwen2.5-14B} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Method & S@4 & S@8 & D-4 & S@4 & S@8 & D-4 & S@4 & S@8 & D-4 & S@4 & S@8 & D-4 \\
+\midrule
+No intervention & .109 & .053 & .970 & .146 & .082 & .959 & .152 & .092 & .961 & .135 & .078 & .963 \\
+Repetition penalty 1.10 & .052 & .024 & .985 & .106 & .058 & .972 & .117 & .066 & .969 & .100 & .055 & .975 \\
+Repetition penalty 1.20 & .025 & .011 & .994 & .068 & .036 & .983 & .093 & .051 & .975 & .072 & .038 & .981 \\
+Presence penalty 0.5 & .090 & .042 & .974 & .140 & .080 & .960 & .145 & .085 & .963 & .127 & .073 & .966 \\
+Frequency penalty 0.5 & .068 & .030 & .981 & .115 & .067 & .969 & .130 & .071 & .968 & .111 & .062 & .975 \\
+No-repeat 4-gram (prompt+gen.) & .000 & .000 & 1.000 & .000 & .000 & 1.000 & .000 & .000 & 1.000 & .000 & .000 & 1.000 \\
+No-repeat 4-gram (gen.\ only) & .079 & .039 & 1.000 & .107 & .060 & 1.000 & .112 & .069 & 1.000 & .094 & .056 & 1.000 \\
+Contrastive decoding & .103 & .050 & .972 & .124 & .066 & .966 & .134 & .077 & .964 & .121 & .071 & .969 \\
+Min-$p$ 0.1 & .159 & .088 & .947 & .159 & .087 & .953 & .157 & .093 & .959 & .140 & .080 & .959 \\
+Placebo (yoked) & .110 & .053 & .969 & .146 & .082 & .959 & .151 & .090 & .961 & .134 & .077 & .962 \\
+DRY & .075 & .021 & .976 & .106 & .041 & .970 & .103 & .042 & .969 & .084 & .031 & .965 \\
+DRY, $\lambda{=}3.2$ & .040 & .011 & .984 & .065 & .021 & .979 & .076 & .022 & .976 & .056 & .014 & .972 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,23 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{Necessary-repetition suite on Llama-3.3-70B (greedy): score per family, in \%.}
+\label{tab:struct-l70b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Method & JSON & Table & Logs & Times & Count & Copy & Refrain & Entity & Mean \\
+\midrule
+No intervention & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100.0 \\
+\midrule
+DRY & 100 & 100 & 98 & 100 & 100 & 72 & 28 & 76 & 84.3 \\
+DRY, generated-only scope & 100 & 100 & 99 & 100 & 100 & 100 & 58 & 76 & 91.7 \\
+Repetition penalty 1.10 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100.0 \\
+Repetition penalty 1.20 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 100.0 \\
+Frequency penalty 0.5 & 37 & 100 & 100 & 100 & 100 & 100 & 100 & 100 & 92.1 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & 0 & 23 & 0 & 62 & 100 & 40 & 33 & 18 & 34.5 \\
+No-repeat 4-gram (gen.\ only) & 0 & 81 & 10 & 100 & 100 & 99 & 47 & 52 & 61.3 \\
+No-repeat 4-gram + breakers (gen.\ only) & 90 & 80 & 10 & 100 & 100 & 99 & 75 & 34 & 73.5 \\
+\bottomrule
+\end{tabular}}
+\end{table}

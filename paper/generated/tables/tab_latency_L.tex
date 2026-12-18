@@ -1,0 +1,13 @@
+\begin{table}[h]
+\centering\small
+\caption{DRY's cost does not depend on the allowed length $L$ and grows with the lookback window.}
+\label{tab:latency-L}
+\begin{tabular}{@{}lr@{}}
+\toprule
+DRY setting (32K context) & Extra sampler time (ms/token) \\
+\midrule
+$L{=}2$ (default) & +0.361 \\
+window 32{,}768 (whole context) & +0.361 \\
+\bottomrule
+\end{tabular}
+\end{table}

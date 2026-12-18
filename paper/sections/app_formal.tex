@@ -1,0 +1,55 @@
+\FloatBarrier
+\section{Formal Definition}
+\label{app:formal}
+
+Let $x_{1:t}$ denote the token sequence so far, $z_t(v)$ the logit of candidate $v$ for position $t{+}1$, $B$ the breaker set, and $s\ge 1$ the first position in scope ($s=1$ for the whole context; $s=p{+}1$ for generation-only scope with a prompt of $p$ tokens).
+For $s \le i < t$ define the breaker-free backward match length
+\[
+m(i,t) = \max\bigl\{\ell \ge 0 \;:\; x_{i-j} = x_{t-j} \text{ and } x_{t-j}\notin B \text{ for all } 0\le j<\ell,\;\; i-\ell+1 \ge s\bigr\},
+\]
+and for a candidate $v$
+\[
+n_t(v) = \max\{\, m(i,t) \;:\; s \le i < t,\; x_{i+1} = v \,\},\qquad n_t(v)=0 \text{ if the set is empty.}
+\]
+The control is Eq.~\ref{eq:dry} with penalty shape $\phi$:
+\[
+\phi_{\text{hard}}(n)=\infty,\quad
+\phi_{\text{const}}(n)=\lambda,\quad
+\phi_{\text{lin}}(n)=\lambda\,(n-L+1),\quad
+\phi_{\text{DRY}}(n)=\lambda\,\beta^{\,n-L}.
+\]
+Matches may overlap the current suffix (so a single token repeated $k$ times has match length $k{-}1$), and, following the reference implementation, $m$ is capped at 50.
+An optional \emph{range} restricts $s$ to the last $R$ tokens.
+With $L=2$, the first penalized event is the completion of a repeated trigram, at cost $\lambda$; completing a repeated $k$-gram costs $\lambda\beta^{\,k-3}$.
+
+\paragraph{Suffix-extension rate.}
+For a generation $y_{1:T}$ following a prompt of $p$ tokens, with $x = (\text{prompt}, y)$,
+\[
+\mathrm{SER}@k = \frac{1}{T}\,\Bigl|\bigl\{\, j\in(p, p{+}T] \;:\; \exists\, e \le j-k \text{ with } x_{e-k+1:e} = x_{j-k+1:j} \,\bigr\}\Bigr| ,
+\]
+the fraction of generated tokens that complete a $k$-gram which already occurred, without overlap, earlier in the context. The \emph{generation-only} variant restricts the earlier occurrence to generated tokens and measures self-repetition alone.
+A \emph{degenerate loop} is a maximal run of at least $\max(2q, 12)$ consecutive positions $j$ with $y_j = y_{j-q}$ for some period $q \le 256$, i.e.\ a block of $q$ tokens that occurs at least three times back to back.
+
+\FloatBarrier
+\section{Proofs}
+\label{app:proofs}
+
+\paragraph{Proposition~\ref{prop:tv}.}
+Write $w_v = e^{-\phi(n_t(v))}\in[0,1]$ for $v\in S_t$ and $w_v=1$ otherwise, so $p'_t(v) = p_t(v)\,w_v / Z$ with $Z = \sum_u p_t(u)\,w_u \le 1$. For $v \notin S_t$, $p'_t(v) = p_t(v)/Z \ge p_t(v)$: tokens outside $S_t$ never lose probability. Since both distributions sum to one, $\mathrm{TV}(p_t,p'_t) = \sum_{v:\,p'_t(v) < p_t(v)} \bigl(p_t(v) - p'_t(v)\bigr)$, and every term of this sum belongs to a token in $S_t$, so $\mathrm{TV}(p_t,p'_t) \le \sum_{v\in S_t} p_t(v) = p_t(S_t)$. If no match has length at least $L$, then $S_t=\emptyset$ and $p'_t=p_t$. \hfill$\square$
+
+\paragraph{Proposition~\ref{prop:run}.}
+Let $v$ be the continuation token, $q = p_t(v)$ and $\ell = \log\frac{q}{1-q}$. If $v$ is the only penalized token, $p'_t(v) = q e^{-\phi}/(q e^{-\phi} + 1 - q)$, whose log-odds are $\ell - \phi$. With $\phi = \lambda\beta^{\,n-L}$ this is negative exactly when $n > L + \log_\beta(\ell/\lambda)$; with $\phi=\lambda$ it does not depend on $n$. If other tokens are penalized as well, the log-odds of $v$ decrease by at most $\phi$, so the run-length bound becomes an upper bound on the suppression rather than an equality. \hfill$\square$
+
+\FloatBarrier
+\section{Implementation Verification}
+\label{app:verification}
+
+All methods are implemented as batched, vectorized logit processors (\texttt{drybench/samplers.py}). The suffix-continuation family is one class; its match lengths are maintained incrementally by the recurrence $m(i,t)=m(i{-}1,t{-}1)+1$ if $x_i=x_t\notin B$ and $0$ otherwise, so a step is a single pass over the context.
+We check the two corners of the family against their reference implementations:
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \textbf{DRY.} The penalties produced with the exponential shape equal those of a line-for-line port of \texttt{DRYLogitsProcessor} from text-generation-webui~\citep{oobabooga_dry_pr} on randomized, loop-heavy, left-padded batches, over random settings of $\lambda$, $\beta$, $L$, breaker set, range and scope: 5{,}299 penalized (row, step, token) cells, identical penalized-token sets, maximum relative difference $7\times10^{-7}$.
+\item \textbf{No-repeat $n$-gram.} The hard shape with $B=\emptyset$ and $L=n{-}1$ bans exactly the tokens banned by \texttt{NoRepeatNGramLogitsProcessor} in Transformers (4{,}500 rows, $n\in\{2,3,4,5\}$).
+\item \textbf{Token-level and truncation processors.} Repetition penalty, top-$p$, min-$p$, typical and $\eta$ processors equal their Transformers counterparts to $10^{-5}$.
+\end{itemize}
+The sampling loop uses a preallocated key--value cache, a chunked prompt pass, and a decode-time attention path that avoids materializing the grouped-query key/value expansion. In float32 this path reproduces the logits of stock Transformers to within $5\times10^{-4}$ with 100\% argmax agreement on both tokenizer families (\texttt{drybench/test\_engine.py}); in bfloat16 the two differ only by rounding. GPT-OSS-120B uses the stock path.
+Sampling is inverse-CDF with a uniform stream keyed on (seed, prompt id), so a generation does not depend on batch composition.

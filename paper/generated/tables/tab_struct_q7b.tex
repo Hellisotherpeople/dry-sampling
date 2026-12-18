@@ -1,0 +1,26 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{Necessary-repetition suite on Qwen2.5-7B (greedy): score per family, in \%.}
+\label{tab:struct-q7b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Method & JSON & Table & Logs & Times & Count & Copy & Refrain & Entity & Mean \\
+\midrule
+No intervention & 100 & 100 & 90 & 100 & 100 & 99 & 92 & 98 & 97.2 \\
+\midrule
+DRY & 100 & 99 & 0 & 100 & 100 & 61 & 17 & 44 & 65.1 \\
+DRY, no breakers & 26 & 99 & 0 & 100 & 100 & 60 & 6 & 44 & 54.2 \\
+DRY, generated-only scope & 100 & 99 & 10 & 100 & 100 & 99 & 28 & 49 & 73.0 \\
+DRY, structure breakers & 100 & 100 & 90 & 100 & 100 & 73 & 17 & 91 & 83.9 \\
+\midrule
+Repetition penalty 1.10 & 100 & 100 & 90 & 100 & 100 & 99 & 100 & 96 & 98.1 \\
+Repetition penalty 1.20 & 100 & 100 & 90 & 100 & 100 & 98 & 100 & 89 & 97.1 \\
+Frequency penalty 0.5 & 0 & 95 & 35 & 96 & 68 & 99 & 100 & 96 & 73.5 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & 0 & 21 & 0 & 26 & 100 & 35 & 0 & 14 & 24.4 \\
+No-repeat 4-gram (gen.\ only) & 0 & 67 & 10 & 42 & 100 & 97 & 17 & 22 & 44.3 \\
+No-repeat 4-gram + breakers (gen.\ only) & 87 & 71 & 10 & 45 & 100 & 97 & 17 & 22 & 56.1 \\
+\bottomrule
+\end{tabular}}
+\end{table}

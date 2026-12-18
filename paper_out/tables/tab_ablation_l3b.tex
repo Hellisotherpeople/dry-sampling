@@ -1,0 +1,27 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Nearest-neighbour ablation on Llama-3.2-3B.} Each block changes one design choice of Table~\ref{tab:family}. S@4/S@8 red.: relative reduction of SER@4/SER@8 on the loop suite (regime~A); TV: distortion per step. Nec.\,rep.: mean score on the eight necessary-repetition families; JSON and Copy are two of them.}
+\label{tab:ablation-l3b}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}llllcccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Design} & \multicolumn{3}{c}{Loop suite (sampling)} & \multicolumn{5}{c}{Greedy task accuracy (\%)} \\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-12}
+Control & $\phi$ & $B$ & scope & S@4\,red. & S@8\,red. & TV & GSM8K & MMLU-CoT & Nec.\,rep. & JSON & Copy \\
+\midrule
+No intervention & -- & -- & -- & -- & -- & -- & 80.1 & 59.8 & 92.4 & 100.0 & 100.0 \\
+\midrule
+No-repeat 4-gram (Transformers) & hard & no & P+G & 100 & 100 & .021 & 47.2 & 60.0 & 30.1 & 0.0 & 59.1 \\
+\quad generation-only scope & hard & no & G & 27 & 27 & .010 & 55.9 & 60.7 & 46.4 & 0.0 & 98.8 \\
+\quad + breakers & hard & yes & P+G & 75 & 89 & .016 & 46.9 & 58.2 & 37.2 & 28.0 & 59.7 \\
+\quad + breakers, generation-only & hard & yes & G & 20 & 25 & .007 & 57.5 & 60.7 & 62.3 & 90.2 & 98.8 \\
+\midrule
+Soft fixed-$n$ ($n{=}4$, $\lambda{=}4$) & const. & no & P+G & 26 & 34 & .009 & 77.8 & 61.6 & 92.0 & 97.9 & 99.2 \\
+\quad + breakers & const. & yes & P+G & 17 & 23 & .006 & 77.9 & 61.0 & 92.3 & 100.0 & 99.6 \\
+Linear growth ($\lambda{=}0.8$) & linear & yes & P+G & 17 & 28 & .007 & 79.6 & 62.5 & 89.6 & 100.0 & 82.1 \\
+\midrule
+DRY without breakers & exp. & no & P+G & 52 & 98 & .012 & 75.0 & 62.1 & 52.5 & 10.6 & 68.6 \\
+\textbf{DRY} & exp. & yes & P+G & 28 & 52 & .009 & 77.0 & 61.9 & 66.1 & 100.0 & 69.2 \\
+DRY, generation-only scope & exp. & yes & G & 7 & 12 & .004 & 78.9 & 60.8 & 72.0 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular}}
+\end{table}

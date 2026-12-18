@@ -1,0 +1,119 @@
+% ============================================================
+\section{DRY Sampling}
+\label{sec:method}
+% ============================================================
+
+Consider a context that ends with a suffix $s$ that also appeared earlier, where it was followed by some token~$v$.
+If the model now generates $v$, it extends the same sequence one step further, moving closer to a verbatim loop.
+DRY lowers the logit of $v$ by an amount that grows with the length of the matching suffix, and leaves every other token unchanged (Figure~\ref{fig:mechanism}).
+
+\begin{figure}[t]
+\centering
+\resizebox{0.78\linewidth}{!}{%
+\begin{tikzpicture}[
+  tok/.style={draw, rounded corners=2pt, minimum height=0.6cm,
+              minimum width=0.85cm, font=\small\ttfamily, inner sep=3pt},
+  match/.style={tok, fill=blue!12},
+  cand/.style={tok, fill=red!15, line width=1.2pt},
+  nexttok/.style={tok, fill=green!12, line width=1.2pt},
+  breaker/.style={tok, fill=orange!18, dashed, line width=0.8pt},
+  brace/.style={decorate, decoration={brace, amplitude=5pt, mirror}},
+  matchline/.style={-{Stealth[length=5pt]}, thick, blue!50!black, dashed},
+]
+\node[font=\small\bfseries, anchor=east] at (-0.6, 2.2) {Earlier in context:};
+\node[font=\small\bfseries, anchor=east] at (-0.6, 0)   {Current position:};
+\node[tok, fill=gray!8]  (e0) at (0.8, 2.2)  {$\cdots$};
+\node[match]             (e1) at (2.1, 2.2)  {$x_a$};
+\node[match]             (e2) at (3.4, 2.2)  {$x_b$};
+\node[match]             (e3) at (4.7, 2.2)  {$x_c$};
+\node[nexttok]           (e4) at (6.0, 2.2)  {$v$};
+\node[tok, fill=gray!8]  (e5) at (7.3, 2.2)  {$\cdots$};
+\node[tok, fill=gray!8]  (c0) at (0.8, 0)   {$\cdots$};
+\node[match]             (c1) at (2.1, 0)   {$x_a$};
+\node[match]             (c2) at (3.4, 0)   {$x_b$};
+\node[match]             (c3) at (4.7, 0)   {$x_c$};
+\node[cand]              (c4) at (6.0, 0)   {\textbf{?}};
+\draw[matchline] (c1.north) -- (e1.south);
+\draw[matchline] (c2.north) -- (e2.south);
+\draw[matchline] (c3.north) -- (e3.south);
+\draw[brace, blue!50!black, thick]
+  ([yshift=-4pt]c1.south west) --
+  node[below=5pt, font=\small, blue!50!black] {matched suffix ($n\,=\,3$)}
+  ([yshift=-4pt]c3.south east);
+\draw[-{Stealth[length=5pt]}, red!70!black, thick]
+  (e4.south east) -- ++(0.6, -1.0)
+  node[anchor=north west, font=\small, red!70!black, align=left, text width=3.2cm]
+  {Token $v$ would extend\\the matched suffix.\\[2pt]\textbf{DRY penalizes $v$:}\\$z'(v) = z(v) - \lambda\beta^{\,n-L}$};
+\node[breaker, font=\small\ttfamily] (br) at (9.8, 2.2) {\textbackslash n};
+\node[font=\small, anchor=north, text width=2.5cm, align=center]
+  at (9.8, 1.7) {Sequence breaker\\[-1pt]{\scriptsize(stops matching)}};
+\end{tikzpicture}%
+}
+\caption{DRY mechanism. The current suffix matches an earlier span of length~3.
+Candidate token~$v$, which followed the earlier span, receives a penalty that grows exponentially with the match length.
+Sequence breakers (e.g., newline) end a match and are themselves never penalized.}
+\label{fig:mechanism}
+\end{figure}
+
+\subsection{A Family of Suffix-Continuation Controls}
+\label{sec:family}
+
+Let $x_{1:t}$ be the context and $z_t(v)$ the logit of candidate $v$.
+Let $B$ be a set of \emph{sequence-breaker} tokens and $s$ the first position the control may look at.
+For an earlier position $i<t$, let $m(i,t)$ be the length of the longest common suffix of $x_{s:i}$ and $x_{s:t}$ that contains no breaker, and let
+\[
+n_t(v) \;=\; \max_{\,s\le i<t,\; x_{i+1}=v}\; m(i,t)
+\]
+be the longest match that emitting $v$ would extend ($n_t(v)=0$ if there is none).
+A suffix-continuation control changes the logit only of tokens that would extend a long enough match:
+\begin{equation}
+z'_t(v) =
+\begin{cases}
+z_t(v) - \phi\bigl(n_t(v)\bigr) & \text{if } n_t(v) \geq L \text{ and } v \notin B,\\
+z_t(v) & \text{otherwise.}
+\end{cases}
+\label{eq:dry}
+\end{equation}
+Three choices define a member of this family (Table~\ref{tab:family}):
+the \emph{penalty shape} $\phi$, the \emph{breaker set} $B$, and the \emph{scope} $s$ (the whole context, or only the tokens generated so far).
+\textbf{DRY} uses an exponential shape $\phi(n)=\lambda\beta^{\,n-L}$, a non-empty breaker set, and the whole context, with defaults $\lambda{=}0.8$, $\beta{=}1.75$, $L{=}2$.
+\textbf{No-repeat $N$-gram blocking}~\citep{paulus2018deep} is the corner $\phi\equiv\infty$, $B=\emptyset$, $L=N{-}1$: it is also a suffix-continuation control, and DRY differs from it in exactly three respects, which is what Section~\ref{sec:ablation} ablates one at a time.
+Token-level penalties (repetition, presence, frequency) are outside the family: they depend on whether $v$ occurred, not on what preceded it.
+
+\begin{table}[t]
+\centering\small
+\caption{\textbf{The design space.} DRY and no-repeat $n$-gram blocking are two corners of one family (Eq.~\ref{eq:dry}); the intermediate rows are the nearest-neighbour ablations evaluated in Section~\ref{sec:ablation}. All rows run through one implementation, checked bit-for-bit against the reference implementations at both corners (Appendix~\ref{app:verification}).}
+\label{tab:family}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Control & Penalty $\phi(n)$ & Breakers $B$ & Scope \\
+\midrule
+No-repeat $N$-gram (Transformers default) & $\infty$ (hard) & none & prompt + generation \\
+No-repeat $N$-gram, generation only / with breakers & $\infty$ & none / default & generation \\
+Soft fixed-$n$ penalty                    & $\lambda$ (constant) & none / default & either \\
+Linear-growth penalty                     & $\lambda\,(n{-}L{+}1)$ & default & prompt + generation \\
+DRY without breakers / generation-only    & $\lambda\beta^{\,n-L}$ & none / default & either \\
+\textbf{DRY}                              & $\lambda\beta^{\,n-L}$ (exponential) & default & prompt + generation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Key Properties}
+
+\textbf{Selective intervention.} If $v \in B$ or $n_t(v) < L$, the logit is unchanged. Let $S_t$ be the set of tokens penalized at step $t$ and $p_t$ the model's distribution.
+\begin{proposition}[Bounded distortion]
+\label{prop:tv}
+For any suffix-continuation control, the modified distribution $p'_t$ satisfies $\mathrm{TV}(p_t, p'_t) \le p_t(S_t)$. In particular $p'_t = p_t$ at every step with no match of length at least $L$.
+\end{proposition}
+The distortion at a step is thus at most the probability the model itself puts on continuing a repeated span (proof in Appendix~\ref{app:proofs}). For a token-level penalty $S_t$ is every token seen so far, which usually carries most of the probability mass, so the same bound is vacuous. Section~\ref{sec:main-results} measures both: at the default setting DRY changes the distribution at \dryActPct\% of decoding steps, against 77--91\% for token-level penalties.
+
+\textbf{Exponential growth.} A match barely above $L$ costs $\lambda$, which a confident model overrides; each further matched token multiplies the cost by $\beta$.
+\begin{proposition}[Bounded verbatim runs]
+\label{prop:run}
+Suppose the model would continue a repeated span with log-odds $\ell$ and no other candidate is penalized. Under DRY the log-odds of continuing after a match of length $n$ are $\ell - \lambda\beta^{\,n-L}$, so continuation stops being the more likely outcome once $n > L + \log_\beta(\ell/\lambda)$. Under a constant penalty the log-odds are $\ell-\lambda$ for every $n$: a loop with $\ell>\lambda$ is never stopped, and a short reuse with $\ell<\lambda$ is always disrupted.
+\end{proposition}
+With the defaults, even a continuation the model prefers at odds of $20{,}000{:}1$ ($\ell\approx 10$) is no longer favoured after $n\approx 6.5$ matched tokens, while a reused bigram or trigram costs at most $\lambda=0.8$. A constant penalty cannot do both; any shape that grows without bound in $n$ can, and Section~\ref{sec:ablation} compares linear with exponential growth.
+
+\textbf{Sequence breakers.} Matching stops at a breaker, and a breaker is never penalized. The default set contains newline, colon, quotation mark and asterisk~\citep{oobabooga_dry_pr}, so list markers, speaker labels and key--value syntax can repeat freely. Deployed implementations tokenize this set in two ways, which we evaluate separately (Appendix~\ref{app:breakers}): text-generation-webui uses the four single tokens, while llama.cpp treats every token whose text contains a breaker string as a breaker (2--3\% of the vocabulary; Appendix~\ref{app:breaker-sets}). Unless stated otherwise we use the second, more conservative convention.
+
+\textbf{Cost.} DRY stores nothing beyond the token history already held by the sampler, and one step is one pass over the lookback window, independent of $L$ (Section~\ref{sec:overhead}).

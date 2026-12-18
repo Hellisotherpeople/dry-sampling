@@ -1,0 +1,18 @@
+\begin{table}[h]
+\centering\small
+\caption{MT-Bench first-turn questions (80 questions, $T{=}0.7$, top-$p{=}0.9$), graded 1--10 by the judge model with the standard single-answer prompt; mean $\pm$ 95\% interval.}
+\label{tab:mtbench}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Method & Llama-3.2-3B & Qwen2.5-7B \\
+\midrule
+No intervention & 6.99 $\pm$ 0.46 & 7.75 $\pm$ 0.43 \\
+DRY & 6.84 $\pm$ 0.45 & 7.45 $\pm$ 0.43 \\
+Repetition penalty 1.15 & 6.58 $\pm$ 0.46 & 7.81 $\pm$ 0.41 \\
+Presence penalty 0.5 & 7.20 $\pm$ 0.46 & 7.70 $\pm$ 0.41 \\
+Frequency penalty 0.5 & 6.53 $\pm$ 0.47 & 7.53 $\pm$ 0.41 \\
+No-repeat 4-gram (gen.\ only) & 6.05 $\pm$ 0.49 & 6.44 $\pm$ 0.45 \\
+No-repeat 4-gram (prompt+gen.) & 5.75 $\pm$ 0.48 & 6.39 $\pm$ 0.46 \\
+\bottomrule
+\end{tabular}
+\end{table}

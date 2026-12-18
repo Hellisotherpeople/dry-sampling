@@ -1,0 +1,21 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Sequence-breaker sets} (Qwen2.5-7B, DRY at $\lambda{=}0.8$). ``Hits'' are decoding steps on the necessary-repetition suite at which DRY lowers the probability of a token the unmodified model would emit with probability $\geq 0.5$, split into structural tokens (whitespace, punctuation, markup) and content tokens (words, numbers).}
+\label{tab:breaker-ablation}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Loop suite} & \multicolumn{2}{c}{Hits per 1k steps} & \multicolumn{4}{c}{Greedy accuracy (\%)} \\\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-10}
+Breaker set & S@4 red. & S@8 red. & Steps\,\% & structural & content & JSON & Table & N.R. & GSM8K \\
+\midrule
+none & 52 & 95 & 9.1 & 119.0 & 300.9 & 26 & 99 & 54.2 & 87.6 \\
+newline & 38 & 65 & 8.2 & 101.6 & 248.9 & -- & -- & -- & -- \\
+4-token & 40 & 68 & 8.1 & 111.4 & 237.8 & 29 & 99 & 54.6 & 87.5 \\
+\textbf{default} & 32 & 54 & 7.0 & 48.1 & 209.8 & 100 & 99 & 65.1 & 87.8 \\
+expanded & 30 & 49 & 6.6 & 33.0 & 191.4 & -- & -- & -- & -- \\
+sentence & 18 & 32 & 4.7 & 43.4 & 209.7 & -- & -- & -- & -- \\
+math & 15 & 25 & 4.2 & 12.2 & 112.3 & 100 & 100 & 83.4 & 90.8 \\
+structure & 15 & 25 & 3.9 & 16.8 & 173.5 & 100 & 100 & 83.9 & 90.4 \\
+\bottomrule
+\end{tabular}}
+\end{table}

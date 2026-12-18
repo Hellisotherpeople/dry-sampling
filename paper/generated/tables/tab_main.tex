@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering\small
+\caption{\textbf{Loop suppression and its cost at standard settings.} Loop suite, test split, regime~A ($T{=}1$, top-$p{=}1$), macro-averaged over Qwen2.5-1.5B, Llama-3.2-3B, Qwen2.5-7B (3 seeds). Red.: relative SER@4 reduction with a 95\% paired bootstrap interval over prompts. Steps: \% of decoding steps whose distribution the method changes. TV: mean total-variation distance per step between the model's own next-token distribution and the modified one. NLL: negative log-likelihood per token of the generated text under the unmodified model.}
+\label{tab:main}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Method & SER@4\,$\downarrow$ & Red.\,\% & SER@8\,$\downarrow$ & SER@16\,$\downarrow$ & D-4\,$\uparrow$ & Steps\,\% & TV\,$\downarrow$ & NLL \\
+\midrule
+No intervention & .136 & -- & .076 & .033 & .963 & -- & -- & 1.36 \\
+Repetition penalty 1.10 & .092 & 32\,{\scriptsize[27, 39]} & .049 & .019 & .975 & 87 & .144 & 2.75 \\
+Repetition penalty 1.20 & .062 & 54\,{\scriptsize[48, 62]} & .033 & .012 & .984 & 91 & .220 & 4.34 \\
+Presence penalty 0.5 & .125 & 8\,{\scriptsize[6, 11]} & .069 & .029 & .966 & 77 & .038 & 1.54 \\
+Frequency penalty 0.5 & .104 & 23\,{\scriptsize[18, 29]} & .056 & .022 & .973 & 85 & .134 & 2.82 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & .000 & 100\,{\scriptsize[100, 100]} & .000 & .000 & 1.000 & 3 & .019 & 1.78 \\
+No-repeat 4-gram (gen.\ only) & .099 & 27\,{\scriptsize[18, 38]} & .056 & .022 & 1.000 & 2 & .010 & 1.52 \\
+\midrule
+Contrastive decoding (dev-tuned) & .120 & 11\,{\scriptsize[7, 17]} & .065 & .026 & .967 & 88 & .229 & 1.13 \\
+Min-$p$ 0.1 & .158 & -17\,{\scriptsize[-23, -11]} & .089 & .041 & .953 & 84 & .077 & 0.57 \\
+Placebo (yoked) & .136 & 0\,{\scriptsize[-2, 2]} & .075 & .032 & .963 & 7 & .002 & 1.33 \\
+\midrule
+\textbf{DRY} & .095 & 30\,{\scriptsize[24, 37]} & .035 & .013 & .972 & 8 & .008 & 1.51 \\
+\textbf{DRY, $\lambda{=}3.2$} & .060 & 56\,{\scriptsize[48, 63]} & .018 & .007 & .980 & 8 & .016 & 1.60 \\
+\bottomrule
+\end{tabular}
+\end{table}

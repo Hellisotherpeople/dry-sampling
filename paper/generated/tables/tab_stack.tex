@@ -1,0 +1,18 @@
+\begin{table}[h]
+\centering\small
+\caption{\textbf{Composability.} DRY added to common sampler configurations (macro-average over Qwen2.5-1.5B, Llama-3.2-3B, Qwen2.5-7B, regime~A prompts, test split). DRY lowers the loop rate of every configuration it is added to.}
+\label{tab:composability}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{SER@4} & \multicolumn{3}{c}{SER@8} & \multicolumn{2}{c}{D-4} \\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+Base sampler & alone & + DRY & Red.\,\% & alone & + DRY & Red.\,\% & alone & + DRY \\
+\midrule
+Ancestral sampling ($T{=}1$) & .136 & .095 & 30 & .076 & .035 & 54 & .963 & .972 \\
+Temperature 0.7 & .158 & .110 & 31 & .088 & .039 & 56 & .954 & .966 \\
+Top-$p$ 0.9 & .151 & .104 & 31 & .086 & .038 & 56 & .959 & .968 \\
+Temperature 0.7 + top-$p$ 0.9 & .165 & .113 & 32 & .092 & .039 & 58 & .951 & .964 \\
+Min-$p$ 0.1 & .158 & .109 & 31 & .089 & .039 & 56 & .953 & .964 \\
+Repetition penalty 1.05 & .112 & .076 & 32 & .061 & .027 & 56 & .969 & .976 \\
+\bottomrule
+\end{tabular}
+\end{table}

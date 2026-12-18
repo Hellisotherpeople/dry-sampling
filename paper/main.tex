@@ -1,0 +1,80 @@
+\documentclass{article}
+
+% arXiv v2 preprint of Don't Repeat Yourself: Stopping Verbatim Loops at Sampling Time.
+
+\PassOptionsToPackage{sort&compress}{natbib}
+
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\makeatletter\providecommand{\FloatBarrier}{\par\begingroup\let\@elt\relax\edef\@tempa{\@botlist\@deferlist\@dbldeferlist}\expandafter\endgroup\ifx\@tempa\@empty\else\@beginparpenalty\@M\vskip\z@skip\clearpage\fi}\makeatother
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,decorations.pathreplacing,calc}
+\usepackage[tableposition=top]{caption}
+\newtheorem{proposition}{Proposition}
+
+\input{generated/numbers}
+\input{sections/findings}
+
+\title{Don't Repeat Yourself: Stopping Verbatim Loops at Sampling Time}
+% Dual first authorship: Weidmann and Roush contributed equally (*).
+% Order is fixed with the method's originator first.
+% \And = same row, \AND = force a new row.
+\author{%
+  Philipp Emanuel Weidmann\thanks{Equal contribution.}\thanks{Proposed the DRY (Don't Repeat Yourself) sampling method and wrote the original reference implementations, which were merged into \texttt{llama.cpp}, \texttt{text-generation-webui}, and other open-source inference engines.} \\
+  Independent Researcher \\
+  \texttt{pew@worldwidemann.com} \\
+  \And
+  Allen G. Roush\footnotemark[1]\thanks{Designed and ran all experiments, evaluations, and statistical analysis.} \\
+  Thoughtworks \\
+  \texttt{allen.roush@thoughtworks.com} \\
+  \AND
+  Judah Goldfeder \\
+  Columbia University \\
+  \texttt{jag2396@columbia.edu} \\
+  \And
+  Sanjay Basu \\
+  Oracle \\
+  \texttt{sanjay.basu@oracle.com} \\
+  \And
+  Ravid Shwartz-Ziv \\
+  New York University \\
+  \texttt{ravid.shwartz.ziv@nyu.edu} \\
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\dryabstract
+\end{abstract}
+
+\input{sections/intro}
+\input{sections/method}
+\input{sections/design}
+\input{sections/results}
+\input{sections/discussion}
+
+\bibliography{refs}
+\bibliographystyle{plainnat}
+
+\newpage
+\appendix
+\input{sections/app_formal}
+\input{sections/app_setup}
+\input{sections/app_results}
+\input{sections/app_end}
+
+\end{document}

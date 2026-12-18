@@ -1,0 +1,42 @@
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+Autoregressive language models~\citep{bengio2003neural,vaswani2017attention,radford2019language,brown2020language} remain susceptible to a well-documented failure mode: verbatim looping, in which the model begins repeating spans that have already appeared in the context~\citep{holtzman2020degeneration,welleck2020unlikelihood,fu2021theoretical,wang2025repeatcurse}.
+The failure is most visible in long chats, at low temperature, and in small locally deployed models.
+Once a loop begins, the model's own output reinforces it.
+
+The standard inference-time response is a family of token-level controls: multiplicative repetition penalties and additive presence and frequency penalties~\citep{keskar2019ctrl,hf_generation_strategies,llamacpp_sampling}.
+They are easy to configure, but they penalize a token for having occurred, not for continuing a repeated sequence, so they act at almost every decoding step and on tokens that have nothing to do with a loop.
+The sequence-level alternative, hard no-repeat $n$-gram blocking~\citep{paulus2018deep}, does target repeated sequences, but forbids them outright, including the ones a correct answer needs.
+
+\textbf{Don't Repeat Yourself (DRY)} is a sampling-time logit adjustment that sits between the two.
+It penalizes a candidate token only when emitting it would extend the current suffix into a sequence that already occurred in the context; the penalty grows exponentially with the length of the match, so a short reuse costs little and a long one is suppressed; and configurable \emph{sequence breakers} stop a match at structural tokens such as newlines and quotation marks~\citep{oobabooga_dry_pr}.
+DRY was first released as an open-source sampler and is now part of text-generation-webui~\citep{oobabooga_dry_pr}, llama.cpp~\citep{llamacpp_dry_pr} and ExLlamaV2~\citep{exllamav2_dry_issue}, with integration requested for vLLM~\citep{vllm_dry_issue,kwon2023efficient}.
+It has never been formally described, compared with its nearest alternatives, or evaluated for what it costs. This paper does that.
+
+Our contributions are:
+\begin{itemize}[nosep,leftmargin=1.2em]
+\item \textbf{A formal account that places DRY and $n$-gram blocking in one family.} Both are suffix-continuation controls that differ in three design choices: penalty shape, breakers, and scope (Section~\ref{sec:method}). One implementation covers the whole family and is verified bit-for-bit against the reference implementations at both ends.
+\item \textbf{A nearest-neighbour ablation of each design choice} (Section~\ref{sec:ablation}): hard versus soft, constant versus length-graded, with and without breakers, and prompt-inclusive versus generation-only scope, each measured on loop suppression \emph{and} on what it costs.
+\item \textbf{A controlled comparison with token-level penalties, contrastive decoding and truncation samplers} along full strength sweeps, on models from 1.5B to 120B parameters, with an intervention-matched placebo (Sections~\ref{sec:main-results}--\ref{sec:scale}).
+\item \textbf{A measurement of cost that does not depend on a loop metric}: per-step distortion of the model's own distribution, accuracy on GSM8K and MMLU under greedy decoding and under sampling, and a suite of tasks whose correct output must repeat itself (Sections~\ref{sec:cost}--\ref{sec:necessary}), including the cases where DRY hurts; and a measurement of overhead in the production C++ implementation up to a 128K-token context (Section~\ref{sec:overhead}).
+\end{itemize}
+
+\dryheadline
+
+% ============================================================
+\section{Related Work}
+% ============================================================
+
+\paragraph{Degeneration and decoding.}
+Repetitive, low-entropy degeneration in autoregressive LMs has been studied extensively~\citep{holtzman2020degeneration,welleck2020unlikelihood,fu2021theoretical,xu2022learning,gao2019representation}.
+Truncation and entropy-control samplers~\citep{fan2018hierarchical,holtzman2020degeneration,meister2023locally,basu2021mirostat,hewitt2022truncation,nguyen2024minp} and contrastive methods~\citep{su2022contrastive,li2023contrastive} reshape the distribution but do not target the event of a context suffix being continued verbatim; unlikelihood training~\citep{welleck2020unlikelihood} and controlled generation~\citep{dathathri2020pplm,yang2021fudge} require training access.
+
+\paragraph{Token-level repetition penalties.}
+Deployed inference stacks expose multiplicative repetition penalties~\citep{keskar2019ctrl} and additive presence and frequency penalties~\citep{hf_generation_strategies,llamacpp_sampling}.
+These cannot distinguish benign reuse (a newline, a speaker label) from the start of a loop, and are known to trade repetition against fluency~\citep{see2019conversation,wiher2022decoding,shi2024thorough}.
+
+\paragraph{Sequence-level controls.}
+No-repeat $n$-gram blocking~\citep{paulus2018deep} is the established sequence-level control: it already conditions on the preceding tokens rather than on token identity alone. DRY shares that conditioning; it differs in that the penalty is soft and grows with the match length, and that structural tokens are exempt. We treat $n$-gram blocking as DRY's nearest neighbour and ablate each difference separately rather than as one baseline at one setting.
+The LZ penalty~\citep{delucia2025lzpenalty} is a recent soft sequence-level control derived from LZ77 code lengths whose magnitude saturates in the match length; in the terms of Section~\ref{sec:family} it is closest to the constant shape. No public implementation was available to us and we do not evaluate it.

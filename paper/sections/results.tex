@@ -1,0 +1,79 @@
+% ============================================================
+\section{Results}
+\label{sec:results}
+% ============================================================
+
+\subsection{Loop Suppression at Standard Settings}
+\label{sec:main-results}
+
+Table~\ref{tab:main} reports the loop suite on the three primary models (\nMainGen{} test-split generations across the strength sweeps).
+At its default setting DRY lowers SER@4 by \dryRedFour\%, SER@8 by \dryRedEight\% and SER@16 by \dryRedSixteen\%: the reduction grows with the length of the repeated span, which is the signature of a length-graded penalty.
+It does so while changing the next-token distribution at only \dryActPct\% of decoding steps, where the token-level penalties act at 77--91\%.
+A repetition penalty of 1.2 matches DRY at $\lambda{=}3.2$ on SER@4 (\isoRepRed\% versus \isoDryRed\%) but moves the distribution \isoTVratio{} times further per step, and its output has a per-token negative log-likelihood of \isoRepNLL{} under the model that generated it, against \isoDryNLL{} for DRY and \baseNLL{} with no intervention.
+
+\input{generated/tables/tab_main}
+
+Three controls behave as they should.
+The \emph{yoked placebo}, which applies DRY's penalties at DRY's steps to the wrong tokens, has no effect on any loop metric: what matters is which token is penalized, not how often or how strongly the distribution is perturbed.
+\emph{Truncation samplers} raise the loop rate, as expected of anything that concentrates probability, and \emph{contrastive decoding} is in this respect a truncation sampler. With a strictly smaller amateur and six tuned settings, its best configuration reduces SER@4 by \cdBestRed\% (Appendix~\ref{app:cd}).
+Hard 4-gram blocking drives SER@4 to zero by construction when it sees the prompt; on generated tokens only, it leaves continuation of prompt material in place.
+
+\paragraph{Suppression versus distortion.}
+A single operating point per method cannot settle which method is better, because every method has a strength knob.
+Figure~\ref{fig:distortion} therefore plots each family's whole sweep: long-loop suppression against the per-step distortion it costs.
+The sequence-level controls reach any given suppression with roughly an order of magnitude less distortion than the token-level penalties, and the likelihood of their output under the model stays close to the unmodified level.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{generated/figs/fig_distortion.pdf}
+\caption{\textbf{Suppression versus distortion along each family's strength sweep} (loop suite, regime~A, macro-average over the primary models). Left: total-variation distance per step between the model's next-token distribution and the modified one. Right: negative log-likelihood per token of the output under the unmodified model. Each marker is one strength.}
+\label{fig:distortion}
+\end{figure}
+
+\subsection{What Each Design Choice Buys}
+\label{sec:ablation}
+
+Table~\ref{tab:factorial-q7b} crosses the three design choices of Section~\ref{sec:family} at a common threshold (a repeated 4-gram) on Qwen2.5-7B; the last row is DRY at its shipped default, which behaves like the corresponding cell. The same table for four other models is in Appendix~\ref{app:ablation-more}.
+
+\input{generated/tables/tab_factorial_q7b}
+
+\textbf{Penalty shape.} \ablShapeSentence
+
+\textbf{Breakers.} \ablBrkSentence
+
+\textbf{Scope.} \ablScopeSentence
+
+\subsection{The Cost of Suppression: Capability}
+\label{sec:cost}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{generated/figs/fig_frontier.pdf}
+\caption{\textbf{Loop elimination versus task accuracy along each family's strength sweep.} The $x$-axis is the share of planted loops a setting eliminates relative to no intervention (40 prompts, greedy and three sampled seeds pooled). Rows: GSM8K under greedy decoding; GSM8K at $T{=}0.7$, top-$p{=}0.9$; necessary-repetition suite (greedy). Each marker is one strength; the horizontal line is no intervention; the $n$-gram curve is generation-only blocking for $n$ from 12 down to 3.}
+\label{fig:frontier}
+\end{figure}
+
+Figure~\ref{fig:frontier} places every family's sweep in the plane that matters to a user: how much repetition is removed against how much task accuracy survives.
+\frontierParagraph
+
+\paragraph{Is the damage of $n$-gram blocking a prompt artifact?}
+The Transformers implementation of no-repeat $n$-gram blocking counts $n$-grams in the prompt, so with few-shot or copy-heavy prompts it can forbid the answer itself. We separate the two effects by also running blocking on generated tokens only (Table~\ref{tab:scope}, Appendix~\ref{app:capability}).
+\scopeParagraph
+
+\subsection{When Repetition Is Required}
+\label{sec:necessary}
+
+\necessaryParagraph
+
+\subsection{Scale, Regimes, Long Generations and Overhead}
+\label{sec:scale}\label{sec:frontier-scale}\label{sec:capabilities}\label{sec:regimes}\label{sec:overhead}\label{sec:longform}
+
+\scaleParagraph
+
+\regimeParagraph
+
+\IfFileExists{generated/tables/tab_longform_main.tex}{\input{generated/tables/tab_longform_main}}{}
+
+\longformParagraph
+
+\overheadParagraph

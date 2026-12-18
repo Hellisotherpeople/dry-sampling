@@ -1,0 +1,25 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{MAUVE against human continuations} (1{,}000 WikiText-103 passages; the model continues the first 30 words, the reference is the human continuation; GPT-2 large features; mean $\pm$ standard deviation over 3 clustering seeds). Higher is closer to human text.}
+\label{tab:mauve}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Llama-3.2-3B, $T{=}1$ & Llama-3.2-3B, $T{=}0.7$, top-$p{=}0.9$ & Qwen2.5-7B, $T{=}1$ & Qwen2.5-7B, $T{=}0.7$, top-$p{=}0.9$ \\
+\midrule
+No intervention & 0.249 $\pm$ 0.006 & 0.237 $\pm$ 0.031 & 0.182 $\pm$ 0.006 & 0.230 $\pm$ 0.028 \\
+Top-$p$ 0.9 & 0.287 $\pm$ 0.032 & -- & 0.235 $\pm$ 0.010 & -- \\
+Min-$p$ 0.1 & 0.259 $\pm$ 0.020 & -- & 0.200 $\pm$ 0.028 & -- \\
+DRY & 0.221 $\pm$ 0.038 & 0.229 $\pm$ 0.010 & 0.221 $\pm$ 0.025 & 0.211 $\pm$ 0.039 \\
+DRY, $\lambda{=}1.6$ & 0.220 $\pm$ 0.011 & 0.275 $\pm$ 0.025 & 0.208 $\pm$ 0.009 & 0.214 $\pm$ 0.022 \\
+DRY, no breakers & 0.240 $\pm$ 0.015 & 0.232 $\pm$ 0.023 & 0.213 $\pm$ 0.017 & 0.220 $\pm$ 0.010 \\
+Repetition penalty 1.10 & 0.037 $\pm$ 0.002 & 0.219 $\pm$ 0.009 & 0.157 $\pm$ 0.009 & 0.183 $\pm$ 0.016 \\
+Repetition penalty 1.20 & 0.010 $\pm$ 0.001 & 0.206 $\pm$ 0.009 & 0.095 $\pm$ 0.015 & 0.129 $\pm$ 0.007 \\
+Presence penalty 0.5 & 0.164 $\pm$ 0.014 & 0.203 $\pm$ 0.029 & 0.180 $\pm$ 0.020 & 0.205 $\pm$ 0.031 \\
+Frequency penalty 0.5 & 0.032 $\pm$ 0.002 & 0.194 $\pm$ 0.049 & 0.159 $\pm$ 0.040 & 0.123 $\pm$ 0.013 \\
+No-repeat 4-gram (prompt+gen.) & 0.194 $\pm$ 0.012 & 0.303 $\pm$ 0.022 & 0.199 $\pm$ 0.026 & 0.229 $\pm$ 0.008 \\
+No-repeat 4-gram (gen.\ only) & 0.228 $\pm$ 0.018 & 0.277 $\pm$ 0.017 & 0.233 $\pm$ 0.024 & 0.202 $\pm$ 0.021 \\
+Placebo (yoked) & 0.224 $\pm$ 0.022 & 0.229 $\pm$ 0.008 & 0.204 $\pm$ 0.036 & 0.221 $\pm$ 0.005 \\
+\bottomrule
+\end{tabular}}
+\end{table}

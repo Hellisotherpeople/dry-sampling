@@ -1,0 +1,22 @@
+% ============================================================
+\section{Discussion and Conclusion}
+\label{sec:discussion}\label{sec:conclusion}
+% ============================================================
+
+\discussionText
+
+% ============================================================
+% ICLR 2027 statements (after the main text, before the references).
+% None of these count toward the page limit.
+% ============================================================
+\section*{AI Use Statement}
+Generative AI tools were used in preparing this manuscript, including for drafting, editing, formatting, and bibliographic verification, and in implementing and running the experimental pipeline and analysis scripts. The authors reviewed the resulting material and take full responsibility for the final manuscript.
+
+\section*{Ethics Statement}
+This work studies a sampling-time decoding control. It trains no models, introduces no new training data, and does not increase the capabilities of the underlying models.
+DRY reduces a degenerate failure mode that disproportionately affects small models used in local deployments. Like any control that makes output more fluent, it can also make harmful or false outputs marginally more fluent, and it does not address hallucination or semantic repetition (Appendix~\ref{app:limitations}).
+All models and datasets are used under their published licenses, which permit research evaluation.
+
+\section*{Reproducibility Statement}
+Section~\ref{sec:design} specifies the models, methods, tasks, regimes and metrics, and Appendix~\ref{app:formal} gives the formal definitions.
+Appendix~\ref{app:hyperparams} lists every setting of every method, Appendix~\ref{app:verification} the checks of our implementation against the reference implementations, and Appendix~\ref{app:reproducibility} documents the full evaluation pipeline (\texttt{drybench}), available at \url{https://github.com/Hellisotherpeople/dry-sampling}.

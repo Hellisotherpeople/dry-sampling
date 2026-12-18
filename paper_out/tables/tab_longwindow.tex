@@ -1,0 +1,33 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{The threshold: DRY's allowed length $L$ and long-window hard blocking.} DRY penalizes a match of at least $L$ tokens and no-repeat $n$-gram blocking forbids a match of $n{-}1$, so $L{=}7$ and $L{=}11$ are the soft counterparts of 8- and 12-gram blocking. Scope: prompt and generation (P+G) or generation only (G). S@8$\downarrow$: reduction (\%) of SER@8 on the loop suite ($T{=}1$). Pl.: \% of planted-loop generations (greedy and three sampled seeds pooled) that contain a degenerate loop. GSM, N.R., JSON: greedy accuracy (\%) on GSM8K, the necessary-repetition suite and its table-to-JSON family.}
+\label{tab:longwindow}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}llcccccccccccccccccccc@{}}
+\toprule
+ & & \multicolumn{5}{c}{Qwen2.5-1.5B} & \multicolumn{5}{c}{Llama-3.2-3B} & \multicolumn{5}{c}{Qwen2.5-7B} & \multicolumn{5}{c}{Qwen2.5-14B} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}\cmidrule(lr){13-17}\cmidrule(lr){18-22}
+Method & Scope & S@8$\downarrow$ & Pl. & GSM & N.R. & JSON & S@8$\downarrow$ & Pl. & GSM & N.R. & JSON & S@8$\downarrow$ & Pl. & GSM & N.R. & JSON & S@8$\downarrow$ & Pl. & GSM & N.R. & JSON \\
+\midrule
+No intervention & -- & -- & 26 & 71.6 & 81.7 & 99 & -- & 43 & 80.1 & 92.4 & 100 & -- & 51 & 90.9 & 97.2 & 100 & -- & 43 & 94.5 & 98.9 & 100 \\
+\midrule
+\textbf{DRY} ($L{=}2$) & P+G & 60 & 11 & 61.3 & 53.2 & 99 & 51 & 18 & 77.0 & 66.1 & 100 & 54 & 14 & 87.8 & 65.1 & 100 & 60 & 14 & 92.9 & 65.8 & 100 \\
+DRY, $L{=}4$ & P+G & 34 & 12 & 65.7 & 64.8 & 99 & 32 & 21 & 77.6 & 84.6 & 100 & 36 & 14 & 89.9 & 78.4 & 100 & 40 & 19 & 93.7 & 79.6 & 100 \\
+DRY, $L{=}7$ & P+G & 14 & 16 & 70.7 & 69.5 & 99 & 16 & 21 & 79.6 & 90.9 & 100 & 24 & 20 & 90.4 & 92.2 & 100 & 26 & 17 & 94.7 & 93.9 & 100 \\
+DRY, $L{=}11$ & P+G & 7 & 24 & 71.9 & 79.5 & 99 & 9 & 30 & 80.5 & 89.9 & 100 & 16 & 34 & 90.6 & 94.9 & 100 & 19 & 31 & 94.8 & 95.6 & 100 \\
+\midrule
+DRY ($L{=}2$) & G & 8 & 10 & 63.2 & 67.6 & 99 & 10 & 14 & 78.9 & 72.0 & 100 & 12 & 12 & 89.5 & 73.0 & 100 & 12 & 16 & 93.6 & 74.7 & 100 \\
+DRY, $L{=}4$ & G & 6 & 12 & 67.7 & 71.7 & 99 & 6 & 18 & 79.7 & 88.7 & 100 & 8 & 14 & 89.3 & 85.6 & 100 & 7 & 17 & 94.7 & 89.9 & 100 \\
+DRY, $L{=}7$ & G & 0 & 18 & 70.6 & 79.3 & 99 & 3 & 25 & 80.7 & 92.4 & 100 & 2 & 36 & 90.2 & 96.7 & 100 & 5 & 33 & 95.2 & 98.6 & 100 \\
+\midrule
+No-repeat 4-gram + breakers & G & 24 & 3 & 20.7 & 50.5 & 87 & 25 & 7 & 57.5 & 62.3 & 90 & 24 & 4 & 46.9 & 56.1 & 87 & 26 & 14 & 57.5 & 56.7 & 90 \\
+No-repeat 8-gram & G & 25 & 0 & 58.8 & 53.7 & 0 & 25 & 0 & 75.5 & 60.4 & 17 & 23 & 0 & 84.5 & 62.7 & 46 & 27 & 0 & 93.0 & 67.3 & 62 \\
+No-repeat 8-gram + breakers & G & 6 & 11 & 62.5 & 66.5 & 99 & 10 & 16 & 76.3 & 70.7 & 100 & 11 & 16 & 87.9 & 69.6 & 100 & 14 & 20 & 93.6 & 71.2 & 100 \\
+No-repeat 12-gram & G & 21 & 0 & 67.3 & 63.8 & 24 & 18 & 0 & 79.7 & 84.4 & 37 & 15 & 0 & 89.5 & 79.9 & 22 & 19 & 0 & 94.5 & 80.1 & 27 \\
+No-repeat 12-gram + breakers & G & -1 & 18 & 68.5 & 75.8 & 99 & 5 & 21 & 79.5 & 92.3 & 100 & 5 & 18 & 90.1 & 91.3 & 100 & 8 & 22 & 94.7 & 92.6 & 100 \\
+\midrule
+No-repeat 8-gram + breakers & P+G & 56 & 12 & 56.9 & 51.5 & 99 & 52 & 22 & 71.9 & 65.1 & 100 & 57 & 18 & 84.6 & 59.8 & 100 & 66 & 22 & 91.0 & 62.7 & 100 \\
+No-repeat 12-gram + breakers & P+G & 11 & 16 & 68.1 & 68.5 & 99 & 18 & 23 & 78.2 & 90.7 & 100 & 23 & 24 & 89.5 & 82.9 & 100 & 27 & 24 & 94.0 & 85.0 & 100 \\
+\bottomrule
+\end{tabular}}
+\end{table}

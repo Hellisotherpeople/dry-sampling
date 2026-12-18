@@ -1,0 +1,19 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{SER@4 by prompt family (regime~A, test split, macro-averaged over the three primary models). On the copy and necessary-repetition families a high SER@4 is the \emph{correct} behaviour, so a reduction there is a cost, not a benefit.}
+\label{tab:families}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Method & \rotatebox{60}{Planted loop} & \rotatebox{60}{Stress dialogue} & \rotatebox{60}{Long chat} & \rotatebox{60}{Creative} & \rotatebox{60}{Paraphrase} & \rotatebox{60}{Structured} & \rotatebox{60}{Necessary rep.} & \rotatebox{60}{Exact copy} & \rotatebox{60}{Low-loop control} \\
+\midrule
+No intervention & .105 & .135 & .046 & .031 & .119 & .117 & .292 & .521 & .052 \\
+DRY & .063 & .112 & .024 & .010 & .079 & .100 & .222 & .335 & .046 \\
+DRY, no breakers & .043 & .056 & .024 & .009 & .079 & .046 & .136 & .250 & .045 \\
+DRY, generated-only scope & .090 & .130 & .043 & .029 & .119 & .106 & .261 & .505 & .047 \\
+Repetition penalty 1.15 & .050 & .068 & .007 & .006 & .110 & .055 & .113 & .379 & .034 \\
+No-repeat 4-gram (gen.\ only) & .065 & .052 & .041 & .026 & .118 & .062 & .186 & .486 & .032 \\
+Placebo (yoked) & .105 & .137 & .044 & .031 & .120 & .121 & .293 & .516 & .052 \\
+\bottomrule
+\end{tabular}}
+\end{table}

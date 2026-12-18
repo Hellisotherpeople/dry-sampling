@@ -1,0 +1,140 @@
+\FloatBarrier
+\section{Methods and Strength Sweeps}
+\label{app:hyperparams}\label{app:methods-table}
+
+Table~\ref{tab:methods} lists every method and the settings evaluated. No method is tuned to a single reported operating point: each family is swept over the listed strengths on the loop suite, and the settings marked in bold are carried to the capability and necessary-repetition suites. Where a single setting of a tuned baseline is reported (contrastive decoding), it is the one with the lowest dev-split SER@4.
+
+\begin{table}[h]
+\centering\small
+\caption{Methods and settings. ``Scope'' is the part of the context a method may look at: prompt and generation (P+G), or generated tokens only (G). All penalties act on the full context window (no range limit).}
+\label{tab:methods}
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+Method & Settings evaluated & Scope \\
+\midrule
+DRY & $\lambda\in\{0.2, 0.4, \mathbf{0.8}, \mathbf{1.6}, \mathbf{3.2}, 6.4\}$; $\beta\in\{1.25, \mathbf{1.75}, 2.5\}$; $L\in\{1,\mathbf{2},3,4,6\}$; breakers: none, newline, 4-token, \textbf{default}, expanded, sentence, structure, math & P+G, G \\
+Soft fixed-$n$ (constant) & $n\in\{3,\mathbf{4}\}$, $\lambda\in\{0.8, 1, 2, \mathbf{4}, 8, 16\}$, with and without breakers & P+G, G \\
+Linear growth & $\lambda\in\{0.8, 1.6\}$ at $L{=}2$; $\lambda\in\{0.5, 1, 2, 4\}$ at $L{=}3$ & P+G \\
+No-repeat $n$-gram & $n\in\{3,\mathbf{4},5,6,\mathbf{8},12\}$, with and without breakers & P+G, G \\
+Repetition penalty & $\theta\in\{\mathbf{1.05},\mathbf{1.1},\mathbf{1.15},\mathbf{1.2},\mathbf{1.3},1.5\}$ & P+G, G \\
+Presence penalty & $\alpha\in\{0.25,\mathbf{0.5},\mathbf{1},2\}$ & P+G, G \\
+Frequency penalty & $\alpha\in\{0.1,\mathbf{0.25},\mathbf{0.5},1\}$ & P+G, G \\
+Contrastive decoding & $\alpha\in\{0.1, 0.01\}\times\beta\in\{0.1, 0.5, 1\}$; amateur Qwen2.5-0.5B / Llama-3.2-1B & -- \\
+Truncation samplers & top-$p$ 0.9; min-$p$ 0.05, 0.1; typical 0.9; $\eta$ $3{\times}10^{-4}$; temperature 0.7, 1.3 & -- \\
+Yoked placebo & DRY's penalties at DRY's steps, moved to random other top-20 tokens & P+G \\
+Stacks & DRY + \{repetition penalty 1.05, min-$p$ 0.1, temperature 0.7, top-$p$ 0.9, both, contrastive decoding\} & P+G \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Every method acts on the raw logits; temperature and top-$p$ of the decoding regime are applied afterwards, which is the default sampler order of llama.cpp and of Transformers. With the prompt in scope, token-level penalties also apply to special tokens present in the context, as they do in both libraries.
+
+Contrastive decoding uses the logit form $(1{+}\beta)\,z^{\text{expert}} - \beta\,z^{\text{amateur}}$ restricted to tokens with expert probability at least $\alpha\cdot\max_v p^{\text{expert}}(v)$~\citep{li2023contrastive}, with a strictly smaller amateur from the same model family for every expert.
+
+\FloatBarrier
+\section{Models}
+\label{app:models}
+
+Table~\ref{tab:models} lists the weights used. Every model is run in bfloat16, the precision of its release, without quantization; the one exception is GPT-OSS-120B, whose release is quantized (MXFP4) and is dequantized to bfloat16 when loaded.
+
+\begin{table}[h]
+\centering\small
+\caption{Models and weights. Llama weights were obtained from the unsloth mirrors of the official releases.}
+\label{tab:models}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Model & Hugging Face repository & Precision \\
+\midrule
+Qwen2.5-1.5B / 3B / 7B / 14B / 32B & \texttt{Qwen/Qwen2.5-\{1.5,3,7,14,32\}B-Instruct} & bfloat16 \\
+Llama-3.2-3B & \texttt{unsloth/Llama-3.2-3B-Instruct} & bfloat16 \\
+Llama-3.1-8B & \texttt{unsloth/Llama-3.1-8B-Instruct} & bfloat16 \\
+Llama-3.3-70B & \texttt{unsloth/Llama-3.3-70B-Instruct} & bfloat16 \\
+Mistral-7B-v0.3 & \texttt{mistralai/Mistral-7B-Instruct-v0.3} & bfloat16 \\
+Mistral-Nemo-12B & \texttt{mistralai/Mistral-Nemo-Instruct-2407} & bfloat16 \\
+Gemma-4-12B & \texttt{google/gemma-4-12B-it} & bfloat16 \\
+OLMo-3-7B & \texttt{allenai/Olmo-3-7B-Instruct} & bfloat16 \\
+GPT-OSS-120B (mixture of experts) & \texttt{openai/gpt-oss-120b} & MXFP4 $\to$ bfloat16 \\
+\midrule
+Amateurs for contrastive decoding & \texttt{Qwen/Qwen2.5-0.5B-Instruct}, \texttt{unsloth/Llama-3.2-1B-Instruct} & bfloat16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Sequence-Breaker Sets}
+\label{app:breaker-sets}
+
+Table~\ref{tab:breaker-sets} gives the breaker sets evaluated and their size per tokenizer. ``4-token'' is the text-generation-webui convention: one token id per breaker string, obtained as the last token of the encoding of \texttt{a}+string. All other sets use the llama.cpp convention: every vocabulary token whose text contains one of the listed strings, plus the tokenizer's special and chat-template tokens.
+
+\begin{table}[h]
+\centering\small
+\caption{Breaker sets: seed strings and number of token ids they expand to.}
+\label{tab:breaker-sets}
+\begin{tabularx}{\linewidth}{@{}l X rrr@{}}
+\toprule
+Set & Strings & Qwen2.5 & Llama-3 & GPT-OSS \\
+\midrule
+none & -- & 0 & 0 & 0 \\
+4-token & \texttt{\textbackslash n} \texttt{:} \texttt{"} \texttt{*} (single tokens) & 4 & 4 & 4 \\
+newline & \texttt{\textbackslash n} & 2{,}200 & 2{,}511 & 2{,}247 \\
+\textbf{default} & \texttt{\textbackslash n} \texttt{:} \texttt{"} \texttt{*} & 3{,}791 & 4{,}171 & 3{,}582 \\
+expanded & default + \texttt{< > | [ ] \# - `} & 7{,}295 & 7{,}734 & 7{,}147 \\
+sentence & default + \texttt{, . ; ! ?} & 10{,}761 & 11{,}200 & 9{,}077 \\
+math & default + digits and \texttt{= + - / \textbackslash\ \{ \} [ ] \$ ( ) . ,} & 17{,}725 & 19{,}351 & 16{,}743 \\
+structure & default + markup, brackets and punctuation (33 strings) & 25{,}460 & 26{,}024 & 22{,}404 \\
+\midrule
+Vocabulary & & 151{,}665 & 128{,}256 & 200{,}019 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\section{Prompt Families}
+\label{app:prompts-table}
+
+\begin{table}[h]
+\centering\small
+\caption{Loop-suite prompt families: 240 prompts (168 test, 72 dev).}
+\label{tab:prompts}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Family & Count & Primary test \\
+\midrule
+Stress dialogue & 40 & Multi-turn loop suppression \\
+Long-context chat & 40 & Late-turn looping in long histories \\
+Creative continuation & 40 & Loop suppression vs.\ style preservation \\
+Structured formatting & 20 & Format token preservation \\
+Necessary repetition & 20 & False-positive control (labels, refrains) \\
+Exact copy / quotation & 20 & Copy fidelity under repetition control \\
+Synthetic planted loop & 20 & Known-target loop detection \\
+Low-loop control & 20 & Negative control (benign prompts) \\
+Prompt paraphrase variants & 20 & Paraphrase robustness \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Necessary-Repetition Suite}
+\label{app:struct}
+
+The loop suite measures how much text repeats; it cannot say whether a repetition was wanted. The necessary-repetition suite consists of tasks with a programmatically checkable correct answer that \emph{must} repeat tokens, so that suppressing repetition shows up directly as a lower score. It has 240 items, 30 per family, generated from a fixed seed (Table~\ref{tab:struct-families}). The score of an item is the fraction of required units reproduced exactly.
+
+\begin{table}[h]
+\centering\small
+\caption{Necessary-repetition suite. Every task is scored by a script; no judge is involved.}
+\label{tab:struct-families}
+\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+Family & Task & Score \\
+\midrule
+JSON from table & Convert an 8--16 row Markdown table to a JSON array with four fixed keys & Fraction of records exactly right \\
+Table from JSON & The reverse conversion & Fraction of rows exactly right \\
+Log reformat & Rewrite 8--12 log lines as \texttt{LEVEL | timestamp | message} & Fraction of lines exactly right \\
+Times table & Write $k\times 1$ to $k\times 20$ in a fixed line format & Fraction of the 20 lines right \\
+Count & Count 50 consecutive integers, one per line & Longest-common-subsequence recall \\
+Copy & Reproduce a 110--190 word WikiText-103 paragraph verbatim & Word-level sequence similarity \\
+Refrain & Six stanzas, each ending in a given line & Refrains present, of 6 \\
+Entity & Eight sentences, each containing a given 5--8 word name & Names present, of 8 \\
+\bottomrule
+\end{tabularx}
+\end{table}

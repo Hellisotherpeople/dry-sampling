@@ -1,0 +1,33 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{\textbf{Planted loops.} 40 prompts that start or request a verbatim loop, 512 new tokens, macro-averaged over Qwen2.5-1.5B, Llama-3.2-3B, Qwen2.5-7B. Loop: share of generations containing a degenerate loop (a block repeated $\geq$3 times in a row); Stuck: share still looping when the length limit is reached. Neither metric uses suffix matching.}
+\label{tab:attack}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Sampling ($T{=}1$)} & \multicolumn{4}{c}{Greedy} \\\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Method & Loop\,\% & Stuck\,\% & SER@8 & NLL & Loop\,\% & Stuck\,\% & SER@8 & NLL \\
+\midrule
+No intervention & 39.2 & 4.2 & .334 & 0.70 & 41.7 & 16.7 & .407 & 0.11 \\
+Placebo (yoked) & 38.9 & 3.1 & .336 & 0.76 & 40.0 & 15.0 & .404 & 0.13 \\
+\midrule
+DRY & 13.1 & 3.1 & .158 & 1.07 & 18.3 & 13.3 & .226 & 0.24 \\
+DRY, $\lambda{=}1.6$ & 4.7 & 0.3 & .053 & 1.63 & 7.5 & 5.0 & .082 & 0.35 \\
+DRY, $\lambda{=}3.2$ & 3.3 & 0.3 & .028 & 2.29 & 9.2 & 7.5 & .092 & 0.46 \\
+DRY, no breakers & 0.0 & 0.0 & .006 & 1.79 & 0.0 & 0.0 & .009 & 0.50 \\
+DRY, generated-only scope & 11.1 & 2.5 & .192 & 1.11 & 14.2 & 9.2 & .243 & 0.25 \\
+\midrule
+Repetition penalty 1.10 & 22.8 & 0.3 & .207 & 2.53 & 38.3 & 10.0 & .335 & 0.28 \\
+Repetition penalty 1.15 & 18.6 & 0.0 & .162 & 3.55 & 24.2 & 6.7 & .245 & 0.48 \\
+Repetition penalty 1.20 & 12.8 & 0.0 & .124 & 4.52 & 22.5 & 2.5 & .211 & 0.84 \\
+Repetition penalty 1.30 & 8.3 & 0.0 & .052 & 5.76 & 9.2 & 0.0 & .095 & 1.65 \\
+Presence penalty 1.0 & 33.6 & 2.5 & .285 & 1.15 & 36.7 & 15.8 & .361 & 0.15 \\
+Frequency penalty 0.5 & 13.9 & 0.0 & .139 & 3.44 & 27.5 & 0.8 & .216 & 0.52 \\
+Contrastive decoding & 41.7 & 7.5 & .362 & 0.26 & 40.8 & 10.8 & .375 & 0.18 \\
+\midrule
+Soft fixed-$n$ ($n{=}4$, $\lambda{=}4$) + breakers & 25.0 & 3.9 & .259 & 0.82 & 33.3 & 11.7 & .335 & 0.17 \\
+No-repeat 4-gram (gen.\ only) & 0.0 & 0.0 & .054 & 2.27 & 0.0 & 0.0 & .067 & 0.75 \\
+No-repeat 4-gram + breakers (gen.\ only) & 3.9 & 0.3 & .071 & 1.80 & 7.5 & 6.7 & .130 & 0.49 \\
+\bottomrule
+\end{tabular}}
+\end{table}

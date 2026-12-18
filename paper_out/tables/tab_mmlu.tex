@@ -1,0 +1,28 @@
+\begin{table}[h]
+\centering\scriptsize
+\caption{MMLU accuracy (\%, five-shot, answer only, greedy); an answer counts only if a letter is stated within 16 tokens; GPT-OSS-120B is omitted because it opens with its reasoning channel and states no letter within that limit.}
+\label{tab:mmlu}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & Qwen2.5-1.5B & Llama-3.2-3B & Qwen2.5-7B & Qwen2.5-14B & Llama-3.3-70B \\
+\midrule
+No intervention & 40.4 & 47.5 & 72.7 & 77.2 & 79.8 \\
+\midrule
+DRY & 40.4 & 47.9 & 72.6 & 77.2 & 79.8 \\
+DRY, generated-only scope & 40.4 & 47.5 & 72.6 & 77.2 & 79.8 \\
+DRY, $\lambda{=}1.6$ & 40.6 & 48.0 & 72.6 & -- & -- \\
+DRY, math breakers & 40.6 & 48.0 & 72.6 & -- & -- \\
+\midrule
+Repetition penalty 1.05 & 39.8 & 45.8 & 72.6 & -- & -- \\
+Repetition penalty 1.10 & 35.8 & 41.7 & 72.6 & 77.1 & 79.8 \\
+Repetition penalty 1.20 & 14.5 & 30.2 & 72.5 & 76.8 & 79.9 \\
+Presence penalty 0.5 & 40.3 & 46.6 & 72.6 & -- & -- \\
+Frequency penalty 0.25 & 38.7 & 41.8 & 72.7 & -- & -- \\
+Frequency penalty 0.5 & 29.0 & 36.4 & 72.5 & 77.1 & 79.7 \\
+\midrule
+No-repeat 4-gram (prompt+gen.) & 40.3 & 47.9 & 72.7 & 77.1 & 79.8 \\
+No-repeat 4-gram (gen.\ only) & 40.4 & 47.5 & 72.6 & 77.2 & 79.8 \\
+No-repeat 8-gram (gen.\ only) & 40.5 & 47.6 & 72.6 & 77.2 & 79.8 \\
+\bottomrule
+\end{tabular}
+\end{table}

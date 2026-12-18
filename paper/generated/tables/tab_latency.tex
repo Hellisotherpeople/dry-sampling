@@ -1,0 +1,24 @@
+\begin{table}[h]
+\centering\small
+\caption{\textbf{Cost of DRY in llama.cpp} (Llama-3.2-3B, float16 GGUF, one H200, whole context as lookback window, mean of 3 runs of 256 tokens). ``Extra'' is the sampler time added on top of the sampler with no penalty; overhead is that extra time relative to the full per-token time without it.}
+\label{tab:latency}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ms per token & 4K & 32K & 64K & 128K \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Natural prose}} \\
+Forward pass & 8.42 & 9.62 & 10.99 & 13.83 \\
+Sampler, no penalty & 0.812 & 0.823 & 0.831 & 0.855 \\
+Repetition penalty, extra & +0.681 & +1.496 & +1.624 & +1.430 \\
+\textbf{DRY}, extra & +0.183 & +0.361 & +0.520 & +0.839 \\
+\emph{DRY overhead per token} & 2.0\% & 3.5\% & 4.4\% & 5.7\% \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Fully repetitive context}} \\
+Forward pass & 8.46 & 9.69 & 10.97 & 13.89 \\
+Sampler, no penalty & 0.821 & 0.832 & 0.836 & 0.854 \\
+Repetition penalty, extra & +0.561 & +0.552 & +0.564 & +0.557 \\
+\textbf{DRY}, extra & +0.172 & +0.301 & +0.474 & +0.805 \\
+\emph{DRY overhead per token} & 1.9\% & 2.9\% & 4.0\% & 5.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
