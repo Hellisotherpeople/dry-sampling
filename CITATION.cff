@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use DRY sampling or this benchmark in your research, please cite the paper below."
+title: "Don't Repeat Yourself: Stopping Verbatim Loops at Sampling Time"
+type: software
+authors:
+  - family-names: "Weidmann"
+    given-names: "Philipp Emanuel"
+  - family-names: "Roush"
+    given-names: "Allen"
+  - family-names: "Goldfeder"
+    given-names: "Judah"
+  - family-names: "Basu"
+    given-names: "Sanjay"
+  - family-names: "Ben-Levi"
+    given-names: "Daniel"
+  - family-names: "Lapid"
+    given-names: "Raz"
+  - family-names: "Shwartz-Ziv"
+    given-names: "Ravid"
+repository-code: "https://github.com/Hellisotherpeople/dry-sampling"
+license: "LicenseRef-MITNC-1.0"
+preferred-citation:
+  type: article
+  title: "Don't Repeat Yourself: Stopping Verbatim Loops at Sampling Time"
+  authors:
+    - family-names: "Weidmann"
+      given-names: "Philipp Emanuel"
+    - family-names: "Roush"
+      given-names: "Allen"
+    - family-names: "Goldfeder"
+      given-names: "Judah"
+    - family-names: "Basu"
+      given-names: "Sanjay"
+    - family-names: "Ben-Levi"
+      given-names: "Daniel"
+    - family-names: "Lapid"
+      given-names: "Raz"
+    - family-names: "Shwartz-Ziv"
+      given-names: "Ravid"
+  year: 2026
+  identifiers:
+    - type: other
+      value: "arXiv:2608.22761"
+  url: "https://arxiv.org/abs/2608.22761"
