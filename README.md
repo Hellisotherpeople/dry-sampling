@@ -4,7 +4,7 @@ Official evaluation benchmark, reference-verified implementation, and analysis p
 
 > **Don't Repeat Yourself: Stopping Verbatim Loops at Sampling Time**
 > Philipp Emanuel Weidmann\*, Allen G. Roush\*, Judah Goldfeder, Sanjay Basu, Ravid Shwartz-Ziv
-> arXiv:2608.22761
+> [arXiv:2608.22761](https://arxiv.org/abs/2608.22761)
 
 Every table, figure, and in-text number in the v2 manuscript is generated directly from scored runs by `drybench/analyze.py`.
 
@@ -29,24 +29,24 @@ Every table, figure, and in-text number in the v2 manuscript is generated direct
 
 > **Large binary artifacts:** Raw generations (6.4 GB) and the 2.92M-row per-generation score table (`scored/all.parquet`, 88 MB) are excluded from the Git repository due to file size limits. Running `drybench.run` + `drybench.score` with the included `plans/` and seeds (`7, 42, 123`) regenerates them deterministically.
 
-## Quickstart
+## Quickstart (`uv`)
 
 ```bash
-pip install -r requirements.txt
-export PYTHONPATH=$PWD
+# Run smoke tests
+uv run pytest
 
-# 1. Run implementation equivalence tests (CPU or GPU)
-python -m drybench.test_equivalence
-python -m drybench.test_engine <model_dir> 96 float32
+# 1. Run full implementation equivalence tests (CPU or GPU)
+uv run python -m drybench.test_equivalence
+uv run python -m drybench.test_engine <model_dir> 96 float32
 
-# 2. Generate experiment plans and run a worker (resumable)
-python -m drybench.plans plans
-python -m drybench.run --model <model_dir> --amateur <small_model_dir> \
+# 2. Generate experiment plans and run a worker (resumable; requires --extra eval)
+uv run --extra eval python -m drybench.plans plans
+uv run --extra eval python -m drybench.run --model <model_dir> --amateur <small_model_dir> \
     --plan plans/loopA.json --out results/main/q7b
 
 # 3. Score generations and regenerate all paper tables, figures, and macros
-python -m drybench.score   --root results/main --out scored/all.csv.gz
-python -m drybench.analyze --scored scored/all.csv.gz --out paper_out --side side
+uv run python -m drybench.score   --root results/main --out scored/all.csv.gz
+uv run python -m drybench.analyze --scored scored/all.csv.gz --out paper_out --side side
 ```
 
 ## Using DRY as a Logit Processor
@@ -76,4 +76,4 @@ spec = S.dry(shape="linear", L=3, mult=1.0)                           # linear-g
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+See [LICENSE](LICENSE).
